@@ -1,0 +1,47 @@
+[versions]
+compileSdk = "37"
+minSdk = "31"
+
+android-plugin = "9.5.3"
+kotlin = "2.5.0"
+
+kotlinx-serialization-json = "1.13.0"
+
+compose-bom = "2026.12.00"
+wear-compose = "1.7.2"
+
+navigation = "1.2.2"
+lifecycle = "2.11.1"
+
+activity = "1.13.0"
+core-splashscreen = "1.2.0"
+play-services-wearable = "18.0.0"
+
+[libraries]
+core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "core-splashscreen" }
+activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity" }
+play-services-wearable = { group = "com.google.android.gms", name = "play-services-wearable", version.ref = "play-services-wearable" }
+
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
+compose-ui = { group = "androidx.compose.ui", name = "ui" }
+compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wear-compose" }
+compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wear-compose" }
+
+wear-compose-navigation3 = { group = "androidx.wear.compose", name = "compose-navigation3", version.ref = "wear-compose" }
+compose-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation" }
+compose-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation" }
+
+lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
+
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
+
+[bundles]
+navigation = [
+    "compose-navigation3-runtime",
+    "compose-navigation3-ui"
+]
+
+[plugins]
+android = { id = "com.android.application", version.ref = "android-plugin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
