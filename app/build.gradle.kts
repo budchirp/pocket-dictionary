@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
 }
 
 android {
@@ -57,7 +59,6 @@ android {
 dependencies {
     implementation(libs.activity.compose)
     implementation(libs.core.splashscreen)
-    implementation(libs.play.services.wearable)
 
     implementation(libs.kotlinx.serialization.json)
 
@@ -70,4 +71,10 @@ dependencies {
     implementation(libs.wear.compose.navigation3)
 
     implementation(libs.lifecycle.viewmodel.navigation3)
+    implementation(libs.lifecycle.runtime.compose)
+
+    implementation(libs.bundles.hilt)
+    ksp(libs.hilt.compiler)
+
+    implementation(libs.bundles.ktor)
 }

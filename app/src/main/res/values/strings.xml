@@ -1,3 +1,59 @@
 <resources>
-    <string name="app_name">Pocket Dictionary</string>
+    <string name="app_name" translatable="false">Pocket Dictionary</string>
+
+    <string name="direction_en_to_tr" translatable="false">EN → TR</string>
+    <string name="direction_tr_to_en" translatable="false">TR → EN</string>
+
+    <string name="action_about_data">About data</string>
+    <string name="action_search">Search</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_retry">Retry</string>
+
+    <string name="search_hint_en_to_tr">English word</string>
+    <string name="search_hint_tr_to_en">Turkish word</string>
+    <string name="search_no_results">No results for “%1$s”</string>
+    <string name="definitions_header">Definitions</string>
+
+    <string name="dictionary_preparing_title">Setting up dictionary</string>
+    <string name="dictionary_downloading_progress">Downloading… %1$d%%</string>
+    <string name="dictionary_downloading_size">%1$s of %2$s</string>
+    <string name="dictionary_verifying_title">Verifying dictionary</string>
+
+    <string name="error_network">Check your internet connection and try again.</string>
+    <string name="error_integrity">The downloaded dictionary failed its integrity check.</string>
+    <string name="error_storage">Not enough storage or the file couldn’t be saved.</string>
+    <string name="error_database">The dictionary database couldn’t be opened.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+
+    <string name="part_of_speech_noun">Noun</string>
+    <string name="part_of_speech_adjective">Adjective</string>
+    <string name="part_of_speech_verb">Verb</string>
+    <string name="part_of_speech_adverb">Adverb</string>
+    <string name="part_of_speech_phrase">Phrase</string>
+    <string name="part_of_speech_interjection">Interjection</string>
+    <string name="part_of_speech_preposition">Preposition</string>
+    <string name="part_of_speech_prepositional_phrase">Prepositional phrase</string>
+    <string name="part_of_speech_suffix">Suffix</string>
+    <string name="part_of_speech_numeral">Numeral</string>
+    <string name="part_of_speech_proverb">Proverb</string>
+    <string name="part_of_speech_conjunction">Conjunction</string>
+    <string name="part_of_speech_pronoun">Pronoun</string>
+    <string name="part_of_speech_determiner">Determiner</string>
+    <string name="part_of_speech_prefix">Prefix</string>
+    <string name="part_of_speech_particle">Particle</string>
+    <string name="part_of_speech_contraction">Contraction</string>
+    <string name="part_of_speech_postposition">Postposition</string>
+    <string name="part_of_speech_article">Article</string>
+    <string name="part_of_speech_symbol">Symbol</string>
+    <string name="part_of_speech_abbreviation">Abbreviation</string>
+    <string name="part_of_speech_name">Name</string>
+    <string name="part_of_speech_character">Character</string>
+    <string name="part_of_speech_other">Other</string>
+
+    <string name="attribution_title">Dictionary data</string>
+    <string name="attribution_text">Dictionary data comes from the Lexora Dictionary Dataset, derived from English and Turkish Wiktionary entries via Kaikki and Wiktextract. It is licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). The dataset is used unmodified; only its presentation is adapted for this app. Content is provided as-is.</string>
+    <string name="attribution_source_label">Lexora Dictionary</string>
+    <string name="attribution_license_label">CC BY-SA 4.0</string>
+    <string name="attribution_source_url" translatable="false">https://github.com/ali354126/Lexora-Dictionary</string>
+    <string name="attribution_license_url" translatable="false">https://creativecommons.org/licenses/by-sa/4.0/</string>
 </resources>

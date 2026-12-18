@@ -11,7 +11,7 @@ import dev.cankolay.pocketdictionary.android.presentation.theme.AppTheme
 fun AppUI() {
     AppTheme {
         AppScaffold {
-            ProvideNavBackStack(startRoute = Route.Home) {
+            ProvideNavBackStack {
                 AppNavigation()
             }
         }

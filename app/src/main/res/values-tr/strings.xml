@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name" translatable="false">Pocket Dictionary</string>
+
+    <string name="direction_en_to_tr" translatable="false">EN → TR</string>
+    <string name="direction_tr_to_en" translatable="false">TR → EN</string>
+
+    <string name="action_about_data">Veri hakkında</string>
+    <string name="action_search">Ara</string>
+    <string name="action_clear">Temizle</string>
+    <string name="action_retry">Tekrar dene</string>
+
+    <string name="search_hint_en_to_tr">İngilizce sözcük</string>
+    <string name="search_hint_tr_to_en">Türkçe sözcük</string>
+    <string name="search_no_results">“%1$s” için sonuç yok</string>
+    <string name="definitions_header">Tanımlar</string>
+
+    <string name="dictionary_preparing_title">Sözlük hazırlanıyor</string>
+    <string name="dictionary_downloading_progress">İndiriliyor… %%%1$d</string>
+    <string name="dictionary_downloading_size">%1$s / %2$s</string>
+    <string name="dictionary_verifying_title">Sözlük doğrulanıyor</string>
+
+    <string name="error_network">İnternet bağlantınızı denetip tekrar deneyin.</string>
+    <string name="error_integrity">İndirilen sözlük bütünlük denetiminden geçemedi.</string>
+    <string name="error_storage">Yeterli depolama alanı yok veya dosya kaydedilemedi.</string>
+    <string name="error_database">Sözlük veritabanı açılamadı.</string>
+    <string name="error_unknown">Bir şeyler ters gitti. Lütfen tekrar deneyin.</string>
+
+    <string name="part_of_speech_noun">Ad</string>
+    <string name="part_of_speech_adjective">Sıfat</string>
+    <string name="part_of_speech_verb">Fiil</string>
+    <string name="part_of_speech_adverb">Zarf</string>
+    <string name="part_of_speech_phrase">İfade</string>
+    <string name="part_of_speech_interjection">Ünlem</string>
+    <string name="part_of_speech_preposition">Edat</string>
+    <string name="part_of_speech_prepositional_phrase">Edat öbeği</string>
+    <string name="part_of_speech_suffix">Son ek</string>
+    <string name="part_of_speech_numeral">Sayı adı</string>
+    <string name="part_of_speech_proverb">Atasözü</string>
+    <string name="part_of_speech_conjunction">Bağlaç</string>
+    <string name="part_of_speech_pronoun">Zamir</string>
+    <string name="part_of_speech_determiner">Belirteç</string>
+    <string name="part_of_speech_prefix">Ön ek</string>
+    <string name="part_of_speech_particle">Parçacık</string>
+    <string name="part_of_speech_contraction">Büzülme</string>
+    <string name="part_of_speech_postposition">Son çekim edatı</string>
+    <string name="part_of_speech_article">Tanımlık</string>
+    <string name="part_of_speech_symbol">Simge</string>
+    <string name="part_of_speech_abbreviation">Kısaltma</string>
+    <string name="part_of_speech_name">Özel ad</string>
+    <string name="part_of_speech_character">Karakter</string>
+    <string name="part_of_speech_other">Diğer</string>
+
+    <string name="attribution_title">Sözlük verisi</string>
+    <string name="attribution_text">Sözlük verileri, İngilizce ve Türkçe Wiktionary maddelerinden Kaikki ve Wiktextract aracılığıyla türetilen Lexora Dictionary Dataset kaynağından gelir. Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) lisansı altındadır. Veri kümesi değiştirilmeden kullanılmıştır; yalnızca bu uygulamadaki sunumu uyarlanmıştır. İçerik olduğu gibi sunulur.</string>
+    <string name="attribution_source_label">Lexora Dictionary</string>
+    <string name="attribution_license_label">CC BY-SA 4.0</string>
+    <string name="attribution_source_url" translatable="false">https://github.com/ali354126/Lexora-Dictionary</string>
+    <string name="attribution_license_url" translatable="false">https://creativecommons.org/licenses/by-sa/4.0/</string>
+</resources>

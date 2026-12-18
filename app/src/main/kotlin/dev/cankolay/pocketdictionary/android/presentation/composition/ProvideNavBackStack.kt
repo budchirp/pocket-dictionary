@@ -11,8 +11,8 @@ import dev.cankolay.pocketdictionary.android.presentation.navigation.route.Route
 val LocalNavBackStack = staticCompositionLocalOf<NavBackStack<NavKey>> { error("Not provided") }
 
 @Composable
-fun ProvideNavBackStack(startRoute: Route, content: @Composable () -> Unit) {
-    val navBackStack = rememberNavBackStack(startRoute)
+fun ProvideNavBackStack(content: @Composable () -> Unit) {
+    val navBackStack = rememberNavBackStack(Route.Home)
 
     CompositionLocalProvider(value = LocalNavBackStack provides navBackStack) {
         content()
