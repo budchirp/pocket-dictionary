@@ -28,16 +28,12 @@ enum class PartOfSpeech(val value: String) {
     CHARACTER(value = "character"),
     OTHER(value = "other");
 
-    val isDisplayable: Boolean
-        get() = this != NAME && this != ABBREVIATION && this != CHARACTER
-
     companion object {
         private val valuesByValue = entries.associateBy { partOfSpeech -> partOfSpeech.value }
 
         fun from(value: String): PartOfSpeech =
             valuesByValue[value.trim().lowercase(locale = Locale.ROOT)] ?: OTHER
 
-        fun displayable(value: String): PartOfSpeech? =
-            from(value = value).takeIf { partOfSpeech -> partOfSpeech.isDisplayable }
+        fun displayable(value: String): PartOfSpeech? = from(value = value)
     }
 }

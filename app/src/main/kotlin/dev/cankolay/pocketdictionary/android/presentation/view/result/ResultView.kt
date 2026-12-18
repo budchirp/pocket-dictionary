@@ -208,7 +208,7 @@ private fun EntryCard(
         modifier = modifier,
         transformation = transformation,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(space = 2.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(space = 4.dp)) {
             PartOfSpeechText(
                 partOfSpeech = partOfSpeech,
                 style = MaterialTheme.typography.labelMedium,

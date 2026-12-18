@@ -77,4 +77,6 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     implementation(libs.bundles.ktor)
+
+    testImplementation(libs.junit)
 }

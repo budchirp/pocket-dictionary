@@ -92,11 +92,11 @@ class DictionaryRepositoryImpl @Inject constructor(
             return@withDatabase DictionaryResult.Success(data = emptyList())
         }
 
-        val maximum = limit.coerceAtMost(maximumValue = 20)
+        val maximumMatches = limit.coerceAtMost(maximumValue = 20)
         val candidates = localDataSource.search(
             source = direction.source,
             prefixes = caseVariants(value = normalizedQuery, language = direction.source),
-            limit = maximum * 3,
+            limit = maximumMatches * 3,
         )
 
         val locale = direction.source.locale
@@ -111,7 +111,7 @@ class DictionaryRepositoryImpl @Inject constructor(
                     .thenBy { entry -> entry.word.lowercase(locale = locale) }
                     .thenBy { entry -> entry.word }
             )
-            .take(maximum)
+            .take(maximumMatches)
             .map { entry ->
                 WordMatch(
                     word = normalizeQuery(value = entry.word),
@@ -126,7 +126,7 @@ class DictionaryRepositoryImpl @Inject constructor(
 
     private fun lookupEnglish(query: String): DictionaryResult<LookupResult> {
         val variants = caseVariants(value = query, language = Language.EN)
-        val translations = group(
+        val translations = groupEntries(
             rows = localDataSource.translations(source = Language.EN, variants = variants),
             locale = Language.TR.locale,
         ).values.toTranslationGroups()
@@ -134,14 +134,7 @@ class DictionaryRepositoryImpl @Inject constructor(
         val definitions = localDataSource.dictionaryRows(
             source = Language.EN,
             variants = variants,
-        ).mapNotNull { entry ->
-            val partOfSpeech = PartOfSpeech.displayable(value = entry.partOfSpeech)
-                ?: return@mapNotNull null
-            val text = normalizeQuery(value = entry.word)
-            text.takeIf { value -> value.isNotEmpty() }?.let { value ->
-                Definition(partOfSpeech = partOfSpeech, text = value)
-            }
-        }
+        ).mapNotNull { entry -> entry.toDefinition() }
             .distinctBy { definition -> definition.text.lowercase(locale = Language.TR.locale) }
             .take(8)
 
@@ -157,7 +150,7 @@ class DictionaryRepositoryImpl @Inject constructor(
     private fun lookupTurkish(query: String): DictionaryResult<LookupResult> {
         val variants = caseVariants(value = query, language = Language.TR)
         val locale = Language.EN.locale
-        val groups = group(
+        val groups = groupEntries(
             rows = localDataSource.translations(source = Language.TR, variants = variants),
             locale = locale,
         )
@@ -195,7 +188,7 @@ class DictionaryRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun group(
+    private fun groupEntries(
         rows: List<WordEntry>,
         locale: Locale,
     ): LinkedHashMap<PartOfSpeech, PendingGroup> {
@@ -211,16 +204,16 @@ class DictionaryRepositoryImpl @Inject constructor(
     }
 
     private fun Collection<PendingGroup>.toTranslationGroups(): List<TranslationGroup> {
-        val result = mutableListOf<TranslationGroup>()
+        val translationGroups = mutableListOf<TranslationGroup>()
         var remaining = 12
-        for (group in this) {
+        for (pendingGroup in this) {
             if (remaining <= 0) break
-            val words = group.words.take(n = remaining)
+            val words = pendingGroup.words.take(n = remaining)
             if (words.isEmpty()) continue
-            result += TranslationGroup(partOfSpeech = group.partOfSpeech, words = words)
+            translationGroups += TranslationGroup(partOfSpeech = pendingGroup.partOfSpeech, words = words)
             remaining -= words.size
         }
-        return result
+        return translationGroups
     }
 
     private suspend fun <T> withDatabase(
@@ -274,6 +267,15 @@ class DictionaryRepositoryImpl @Inject constructor(
 }
 
 private val whitespace = Regex(pattern = "\\s+")
+
+internal fun WordEntry.toDefinition(): Definition? {
+    val displayPartOfSpeech = PartOfSpeech.displayable(value = partOfSpeech)
+        ?: return null
+    val definitionText = normalizeQuery(value = word)
+    return definitionText.takeIf { text -> text.isNotEmpty() }?.let { text ->
+        Definition(partOfSpeech = displayPartOfSpeech, text = text)
+    }
+}
 
 private fun normalizeQuery(value: String): String =
     value.trim().replace(regex = whitespace, replacement = " ")

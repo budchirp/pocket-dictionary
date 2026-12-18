@@ -29,13 +29,13 @@ fun SearchField(
 ) {
     BasicTextField(
         value = query,
-        onValueChange = { value ->
-            val submitted = '\n' in value || '\r' in value
-            val cleaned = value
+        onValueChange = { inputText ->
+            val containsLineBreak = '\n' in inputText || '\r' in inputText
+            val cleanedQuery = inputText
                 .replace(oldValue = "\r", newValue = "")
                 .replace(oldValue = "\n", newValue = "")
-            onQueryChange(cleaned)
-            if (submitted) onSearch(cleaned)
+            onQueryChange(cleanedQuery)
+            if (containsLineBreak) onSearch(cleanedQuery)
         },
         modifier = modifier.fillMaxWidth(),
         textStyle = MaterialTheme.typography.bodyLarge.copy(

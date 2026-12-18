@@ -23,9 +23,11 @@ class HomeViewModel @Inject constructor(
             state.copy(preparation = OperationState.Loading, progress = null)
         }
         viewModelScope.launch {
-            val result = prepareDictionary { progress ->
-                _uiState.update { state -> state.copy(progress = progress) }
-            }
+            val result = prepareDictionary(
+                onProgress = { progress ->
+                    _uiState.update { state -> state.copy(progress = progress) }
+                },
+            )
             _uiState.update { state ->
                 state.copy(
                     preparation = result.toOperationState(),

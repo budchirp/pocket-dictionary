@@ -18,13 +18,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.CompactButtonDefaults
 import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
-import androidx.wear.compose.material3.Text
 import dev.cankolay.pocketdictionary.android.R
 import dev.cankolay.pocketdictionary.android.domain.model.Direction
 import dev.cankolay.pocketdictionary.android.presentation.composable.DirectionText
@@ -66,8 +65,8 @@ private fun HomeContent(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    val submit: (String) -> Unit = { value ->
-        val query = value.trim()
+    val submit: (String) -> Unit = { submittedText ->
+        val query = submittedText.trim()
         if (query.isNotEmpty()) {
             keyboardController?.hide()
             focusManager.clearFocus()
@@ -97,7 +96,10 @@ private fun HomeContent(
                     modifier = Modifier.weight(weight = 1f),
                     colors = ButtonDefaults.filledTonalButtonColors(),
                 ) {
-                    DirectionText(direction = state.direction)
+                    DirectionText(
+                        direction = state.direction,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
                 }
 
                 CompactButton(
@@ -131,21 +133,33 @@ private fun HomeContent(
                 horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(
+                CompactButton(
                     onClick = { submit(state.query) },
                     modifier = Modifier.weight(weight = 1f),
                     enabled = state.query.isNotBlank(),
-                ) {
-                    Text(text = stringResource(id = R.string.action_search))
-                }
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_search_24),
+                            contentDescription = stringResource(id = R.string.action_search),
+                            modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
+                        )
+                    },
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                )
 
                 if (state.query.isNotEmpty()) {
                     CompactButton(
                         onClick = onClear,
+                        modifier = Modifier.weight(weight = 1f),
+                        icon = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_delete_24),
+                                contentDescription = stringResource(id = R.string.action_clear),
+                                modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
+                            )
+                        },
                         colors = ButtonDefaults.filledTonalButtonColors(),
-                    ) {
-                        Text(text = stringResource(id = R.string.action_clear))
-                    }
+                    )
                 }
             }
         }

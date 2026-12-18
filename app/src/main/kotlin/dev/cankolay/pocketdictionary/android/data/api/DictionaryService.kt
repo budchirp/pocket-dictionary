@@ -63,9 +63,11 @@ class DictionaryService @Inject constructor(
     private suspend fun downloadAndVerify(
         onProgress: (PreparationProgress) -> Unit,
     ) {
-        val expectedBytes = DATASET_SIZE_BYTES
+        val expectedBytes = 28_200_960L
 
-        httpClient().prepareGet(urlString = DATASET_URL) {
+        httpClient().prepareGet(
+            urlString = "https://raw.githubusercontent.com/ali354126/Lexora-Dictionary/2ade1e538651218f52c414da8a917887da371df7/dictionary.db"
+        ) {
             header(key = HttpHeaders.Accept, value = "application/octet-stream")
             header(key = HttpHeaders.UserAgent, value = "PocketDictionary")
         }.execute { response ->
@@ -103,12 +105,12 @@ class DictionaryService @Inject constructor(
             output.use { fileOutput ->
                 while (true) {
                     coroutineContext.ensureActive()
-                    val read = channel.readAvailable(buffer = buffer, offset = 0, length = buffer.size)
-                    if (read < 0) break
-                    if (read == 0) continue
+                    val bytesRead = channel.readAvailable(buffer = buffer, offset = 0, length = buffer.size)
+                    if (bytesRead < 0) break
+                    if (bytesRead == 0) continue
 
                     try {
-                        fileOutput.write(buffer, 0, read)
+                        fileOutput.write(buffer, 0, bytesRead)
                     } catch (exception: IOException) {
                         throw StorageException(
                             message = "Could not write dictionary file",
@@ -116,8 +118,8 @@ class DictionaryService @Inject constructor(
                         )
                     }
 
-                    digest.update(buffer, 0, read)
-                    downloadedBytes += read
+                    digest.update(buffer, 0, bytesRead)
+                    downloadedBytes += bytesRead
                     if (downloadedBytes > expectedBytes) {
                         throw IntegrityException(
                             message = "Downloaded more bytes than expected: $downloadedBytes"
@@ -154,7 +156,11 @@ class DictionaryService @Inject constructor(
                     .padStart(length = 2, padChar = '0')
             }
 
-            if (!actualHash.equals(DATASET_SHA256, ignoreCase = true)) {
+            if (!actualHash.equals(
+                    other = "3f6ff8f2afbbe839284e639d4931fde45da0f0ef13d7f3e518cb7514e0248257",
+                    ignoreCase = true,
+                )
+            ) {
                 throw IntegrityException(message = "Downloaded dictionary failed SHA-256 verification")
             }
         }
@@ -188,11 +194,4 @@ class DictionaryService @Inject constructor(
         cause: Throwable? = null,
     ) : Exception(message, cause)
 
-    private companion object {
-        const val DATASET_URL =
-            "https://raw.githubusercontent.com/ali354126/Lexora-Dictionary/2ade1e538651218f52c414da8a917887da371df7/dictionary.db"
-        const val DATASET_SHA256 =
-            "3f6ff8f2afbbe839284e639d4931fde45da0f0ef13d7f3e518cb7514e0248257"
-        const val DATASET_SIZE_BYTES = 28_200_960L
-    }
 }

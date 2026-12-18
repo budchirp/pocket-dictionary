@@ -110,8 +110,6 @@ class DictionaryLocalDataSource @Inject constructor(
         val statement = buildString {
             append("SELECT ${columns.translation}, pos FROM dictionary")
             append(" WHERE ${columns.source} IN ($placeholders)")
-            // These rows are mostly surnames/given names, abbreviations and single characters.
-            append(" AND pos NOT IN ('name', 'abbrev', 'character')")
             append(" ORDER BY rowid")
             append(" LIMIT 200")
         }
@@ -128,7 +126,7 @@ class DictionaryLocalDataSource @Inject constructor(
         if (prefixes.isEmpty()) return emptyList()
         val columns = columns(source = source)
         val database = requireDatabase()
-        val maximum = limit.coerceIn(minimumValue = 1, maximumValue = 50)
+        val maximumResults = limit.coerceIn(minimumValue = 1, maximumValue = 50)
         val locale = source.locale
         val words = LinkedHashMap<String, String>()
 
@@ -140,7 +138,7 @@ class DictionaryLocalDataSource @Inject constructor(
                 UNION
                 SELECT ${columns.source} FROM dictionary
                 WHERE ${columns.source} >= ? AND ${columns.source} < ?
-                ORDER BY 1 LIMIT $maximum
+                ORDER BY 1 LIMIT $maximumResults
             """.trimIndent()
             database.rawQuery(
                 statement,
@@ -149,9 +147,9 @@ class DictionaryLocalDataSource @Inject constructor(
                 while (cursor.moveToNext()) {
                     val word = cursor.getString(0)
                     if (!word.isNullOrBlank()) {
-                        val key = word.lowercase(locale = locale)
-                        if (key !in words) {
-                            words[key] = word
+                        val normalizedWord = word.lowercase(locale = locale)
+                        if (normalizedWord !in words) {
+                            words[normalizedWord] = word
                         }
                     }
                 }
@@ -159,7 +157,7 @@ class DictionaryLocalDataSource @Inject constructor(
         }
 
         return words.values.mapNotNull { word ->
-            val translation = preview(
+            val translation = findTranslationPreview(
                 database = database,
                 columns = columns,
                 word = word,
@@ -170,7 +168,7 @@ class DictionaryLocalDataSource @Inject constructor(
         }
     }
 
-    private fun preview(
+    private fun findTranslationPreview(
         database: SQLiteDatabase,
         columns: Columns,
         word: String,
@@ -183,8 +181,8 @@ class DictionaryLocalDataSource @Inject constructor(
                     " ORDER BY rowid LIMIT 1"
             database.rawQuery(statement, arrayOf(word)).use { cursor ->
                 if (cursor.moveToFirst()) {
-                    val value = cursor.getString(0)?.trim()
-                    if (!value.isNullOrEmpty()) return value
+                    val translation = cursor.getString(0)?.trim()
+                    if (!translation.isNullOrEmpty()) return translation
                 }
             }
         }
