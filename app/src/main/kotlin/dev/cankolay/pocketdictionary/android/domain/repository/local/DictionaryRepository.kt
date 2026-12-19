@@ -1,4 +1,4 @@
-package dev.cankolay.pocketdictionary.android.domain.repository
+package dev.cankolay.pocketdictionary.android.domain.repository.local
 
 import dev.cankolay.pocketdictionary.android.domain.model.DictionaryResult
 import dev.cankolay.pocketdictionary.android.domain.model.Direction

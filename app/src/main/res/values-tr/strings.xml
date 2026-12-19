@@ -15,7 +15,6 @@
 
     <string name="dictionary_preparing_title">Sözlük hazırlanıyor</string>
     <string name="dictionary_downloading_progress">İndiriliyor… %%%1$d</string>
-    <string name="dictionary_downloading_size">%1$s / %2$s</string>
     <string name="dictionary_verifying_title">Sözlük doğrulanıyor</string>
 
     <string name="error_network">İnternet bağlantınızı denetip tekrar deneyin.</string>

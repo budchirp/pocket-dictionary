@@ -1,62 +1,33 @@
-package dev.cankolay.pocketdictionary.android.data.local
+package dev.cankolay.pocketdictionary.android.data.local.service
 
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import dev.cankolay.pocketdictionary.android.data.di.DictionaryDirectory
+import dev.cankolay.pocketdictionary.android.data.local.model.SearchEntry
+import dev.cankolay.pocketdictionary.android.data.local.model.WordEntry
 import dev.cankolay.pocketdictionary.android.domain.model.Language
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-internal data class WordEntry(
-    val word: String,
-    val partOfSpeech: String,
-)
-
-internal data class SearchEntry(
-    val word: String,
-    val translation: String,
-)
-
 @Singleton
-class DictionaryLocalDataSource @Inject constructor(
+class DictionaryLocalService @Inject constructor(
     @DictionaryDirectory directory: File,
 ) {
-    private val databaseFile = File(directory, "dictionary.db")
+    private val file = File(directory, "dictionary.db")
 
     @Volatile
     private var database: SQLiteDatabase? = null
 
-    @Synchronized
-    internal fun hasExpectedSize(): Boolean =
-        databaseFile.isFile && databaseFile.length() == 28_200_960L
-
-    @Synchronized
-    internal fun isOpen(): Boolean = database?.isOpen == true
-
-    @Synchronized
-    internal fun close() {
-        try {
-            database?.close()
-        } catch (_: SQLiteException) {
-        }
-        database = null
-    }
-
-    @Synchronized
-    internal fun deleteFile() {
-        databaseFile.delete()
-    }
-
-    @Synchronized
-    internal fun openAndValidate(): Boolean {
+    fun open(): Boolean {
+        if (database?.isOpen == true) return true
         close()
-        if (!databaseFile.isFile) return false
+        if (!file.isFile || file.length() != 28_200_960L) return false
 
         return try {
             val opened = SQLiteDatabase.openDatabase(
-                databaseFile.absolutePath,
+                file.absolutePath,
                 null,
                 SQLiteDatabase.OPEN_READONLY,
             )
@@ -64,10 +35,7 @@ class DictionaryLocalDataSource @Inject constructor(
                 database = opened
                 true
             } else {
-                try {
-                    opened.close()
-                } catch (_: SQLiteException) {
-                }
+                opened.close()
                 false
             }
         } catch (_: SQLiteException) {
@@ -77,7 +45,20 @@ class DictionaryLocalDataSource @Inject constructor(
         }
     }
 
-    internal fun queryEntries(
+    fun close() {
+        try {
+            database?.close()
+        } catch (_: SQLiteException) {
+        }
+        database = null
+    }
+
+    fun delete() {
+        close()
+        file.delete()
+    }
+
+    internal fun query(
         table: String,
         source: Language,
         variants: List<String>,
@@ -92,7 +73,7 @@ class DictionaryLocalDataSource @Inject constructor(
                 " WHERE ${columns.source} IN ($placeholders)" +
                 " ORDER BY rowid$limitClause"
         return requireDatabase().rawQuery(statement, variants.toTypedArray()).use { cursor ->
-            cursor.readWordEntries()
+            cursor.readEntries()
         }
     }
 
@@ -135,7 +116,7 @@ class DictionaryLocalDataSource @Inject constructor(
         }
 
         return words.values.mapNotNull { word ->
-            val translation = findTranslationPreview(
+            val translation = findTranslation(
                 database = database,
                 columns = columns,
                 word = word,
@@ -146,13 +127,12 @@ class DictionaryLocalDataSource @Inject constructor(
         }
     }
 
-    private fun findTranslationPreview(
+    private fun findTranslation(
         database: SQLiteDatabase,
         columns: Columns,
         word: String,
     ): String? {
-        val tables = listOf("dictionary", "translations")
-        for (table in tables) {
+        for (table in listOf("dictionary", "translations")) {
             val statement =
                 "SELECT ${columns.translation} FROM $table" +
                     " WHERE ${columns.source} = ? AND ${columns.translation} != ''" +
@@ -173,7 +153,7 @@ class DictionaryLocalDataSource @Inject constructor(
             Language.TR -> Columns(source = "turkish", translation = "english")
         }
 
-    private fun Cursor.readWordEntries(): List<WordEntry> {
+    private fun Cursor.readEntries(): List<WordEntry> {
         val result = ArrayList<WordEntry>(count)
         while (moveToNext()) {
             val word = getString(0)
@@ -190,11 +170,11 @@ class DictionaryLocalDataSource @Inject constructor(
             ?: throw IllegalStateException("Dictionary database is not open")
 
     private fun hasSchema(database: SQLiteDatabase): Boolean {
-        val requiredColumns = mapOf(
+        val schema = mapOf(
             "dictionary" to setOf("english", "turkish", "pos"),
             "translations" to setOf("english", "turkish", "pos"),
         )
-        for ((table, columns) in requiredColumns) {
+        for ((table, requiredColumns) in schema) {
             val foundColumns = mutableSetOf<String>()
             database.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
                 val nameIndex = cursor.getColumnIndexOrThrow("name")
@@ -202,7 +182,7 @@ class DictionaryLocalDataSource @Inject constructor(
                     foundColumns += cursor.getString(nameIndex).orEmpty()
                 }
             }
-            if (!foundColumns.containsAll(columns)) return false
+            if (!foundColumns.containsAll(requiredColumns)) return false
         }
         return true
     }

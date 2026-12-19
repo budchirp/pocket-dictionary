@@ -30,12 +30,19 @@ fun SearchField(
     BasicTextField(
         value = query,
         onValueChange = { inputText ->
-            val containsLineBreak = '\n' in inputText || '\r' in inputText
+            val containsLineBreak = inputText.any { character ->
+                character == '\n' || character == '\r'
+            }
             val cleanedQuery = inputText
-                .replace(oldValue = "\r", newValue = "")
-                .replace(oldValue = "\n", newValue = "")
-            onQueryChange(cleanedQuery)
-            if (containsLineBreak) onSearch(cleanedQuery)
+                .filterNot { character ->
+                    character == '\n' || character == '\r' || character.isISOControl()
+                }
+                .take(80)
+            if (cleanedQuery != query) onQueryChange(cleanedQuery)
+            if (containsLineBreak) {
+                val submittedQuery = cleanedQuery.trim()
+                if (submittedQuery.isNotEmpty()) onSearch(submittedQuery)
+            }
         },
         modifier = modifier.fillMaxWidth(),
         textStyle = MaterialTheme.typography.bodyLarge.copy(
@@ -44,8 +51,16 @@ fun SearchField(
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         singleLine = false,
         maxLines = 1,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
-        keyboardActions = KeyboardActions(onAny = { onSearch(query) }),
+        keyboardOptions = KeyboardOptions(
+            autoCorrectEnabled = false,
+            imeAction = ImeAction.Default,
+        ),
+        keyboardActions = KeyboardActions(
+            onAny = {
+                val submittedQuery = query.trim()
+                if (submittedQuery.isNotEmpty()) onSearch(submittedQuery)
+            },
+        ),
         decorationBox = { innerTextField ->
             Box(
                 modifier = Modifier

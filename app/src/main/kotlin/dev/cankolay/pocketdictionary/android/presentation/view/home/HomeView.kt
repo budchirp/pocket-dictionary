@@ -1,33 +1,43 @@
 package dev.cankolay.pocketdictionary.android.presentation.view.home
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.ButtonGroup
 import androidx.wear.compose.material3.CompactButton
-import androidx.wear.compose.material3.CompactButtonDefaults
+import androidx.wear.compose.material3.FilledIconButton
+import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.ScreenScaffoldDefaults
+import androidx.wear.compose.material3.touchTargetAwareSize
 import dev.cankolay.pocketdictionary.android.R
 import dev.cankolay.pocketdictionary.android.domain.model.Direction
 import dev.cankolay.pocketdictionary.android.presentation.composable.DirectionText
 import dev.cankolay.pocketdictionary.android.presentation.composable.SearchField
+import dev.cankolay.pocketdictionary.android.presentation.composable.withExtraBottomPadding
 import dev.cankolay.pocketdictionary.android.presentation.composition.LocalNavBackStack
 import dev.cankolay.pocketdictionary.android.presentation.navigation.route.Route
 import dev.cankolay.pocketdictionary.android.presentation.viewmodel.home.HomeUiState
@@ -64,6 +74,10 @@ private fun HomeContent(
     val backStack = LocalNavBackStack.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val searchInteraction = remember { MutableInteractionSource() }
+    val clearInteraction = remember { MutableInteractionSource() }
+    val aboutInteraction = remember { MutableInteractionSource() }
+    val iconButtonShapes = IconButtonDefaults.animatedShapes()
 
     val submit: (String) -> Unit = { submittedText ->
         val query = submittedText.trim()
@@ -79,23 +93,23 @@ private fun HomeContent(
         }
     }
 
-    ScreenScaffold { contentPadding ->
+    ScreenScaffold(
+        contentPadding = ScreenScaffoldDefaults.contentPadding.withExtraBottomPadding(),
+    ) { contentPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues = contentPadding),
+                .padding(paddingValues = contentPadding)
+                .padding(top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(space = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             CompactButton(
                 onClick = onToggleDirection,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.filledTonalButtonColors(),
+                colors = ButtonDefaults.filledVariantButtonColors(),
+                contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
-                DirectionText(
-                    direction = state.direction,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.labelSmall,
-                )
+                DirectionText(direction = state.direction)
             }
 
             SearchField(
@@ -111,54 +125,59 @@ private fun HomeContent(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Row(
+            ButtonGroup(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(
-                    space = 12.dp,
-                    alignment = Alignment.CenterHorizontally,
-                ),
-                verticalAlignment = Alignment.CenterVertically,
+                contentPadding = PaddingValues(horizontal = 0.dp),
             ) {
-                CompactButton(
+                FilledIconButton(
                     onClick = { submit(state.query) },
-                    modifier = Modifier.size(size = 48.dp),
+                    modifier = Modifier
+                        .weight(weight = 1f)
+                        .animateWidth(interactionSource = searchInteraction)
+                        .touchTargetAwareSize(size = IconButtonDefaults.SmallButtonSize),
                     enabled = state.query.isNotBlank(),
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_search_24),
-                            contentDescription = stringResource(id = R.string.action_search),
-                            modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
-                        )
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                )
+                    shapes = iconButtonShapes,
+                    interactionSource = searchInteraction,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = stringResource(id = R.string.action_search),
+                        modifier = Modifier.size(size = IconButtonDefaults.SmallIconSize),
+                    )
+                }
 
-                CompactButton(
+                FilledTonalIconButton(
                     onClick = onClear,
-                    modifier = Modifier.size(size = 48.dp),
+                    modifier = Modifier
+                        .weight(weight = 1f)
+                        .animateWidth(interactionSource = clearInteraction)
+                        .touchTargetAwareSize(size = IconButtonDefaults.SmallButtonSize),
                     enabled = state.query.isNotEmpty(),
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_delete_24),
-                            contentDescription = stringResource(id = R.string.action_clear),
-                            modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
-                        )
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                )
+                    shapes = iconButtonShapes,
+                    interactionSource = clearInteraction,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = stringResource(id = R.string.action_clear),
+                        modifier = Modifier.size(size = IconButtonDefaults.SmallIconSize),
+                    )
+                }
 
-                CompactButton(
+                FilledTonalIconButton(
                     onClick = { backStack.add(element = Route.About) },
-                    modifier = Modifier.size(size = 48.dp),
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_info_24),
-                            contentDescription = stringResource(id = R.string.action_about_data),
-                            modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
-                        )
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                )
+                    modifier = Modifier
+                        .weight(weight = 1f)
+                        .animateWidth(interactionSource = aboutInteraction)
+                        .touchTargetAwareSize(size = IconButtonDefaults.SmallButtonSize),
+                    shapes = iconButtonShapes,
+                    interactionSource = aboutInteraction,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = stringResource(id = R.string.action_about_data),
+                        modifier = Modifier.size(size = IconButtonDefaults.SmallIconSize),
+                    )
+                }
             }
         }
     }

@@ -1,9 +1,8 @@
-package dev.cankolay.pocketdictionary.android.data.repository
+package dev.cankolay.pocketdictionary.android.data.repository.local
 
-import dev.cankolay.pocketdictionary.android.data.api.DictionaryService
-import dev.cankolay.pocketdictionary.android.data.local.DictionaryLocalDataSource
-import dev.cankolay.pocketdictionary.android.data.local.SearchEntry
-import dev.cankolay.pocketdictionary.android.data.local.WordEntry
+import dev.cankolay.pocketdictionary.android.data.local.model.SearchEntry
+import dev.cankolay.pocketdictionary.android.data.local.model.WordEntry
+import dev.cankolay.pocketdictionary.android.data.local.service.DictionaryLocalService
 import dev.cankolay.pocketdictionary.android.domain.model.DictionaryEntry
 import dev.cankolay.pocketdictionary.android.domain.model.DictionaryError
 import dev.cankolay.pocketdictionary.android.domain.model.DictionaryResult
@@ -13,60 +12,47 @@ import dev.cankolay.pocketdictionary.android.domain.model.LookupResult
 import dev.cankolay.pocketdictionary.android.domain.model.PartOfSpeech
 import dev.cankolay.pocketdictionary.android.domain.model.PreparationProgress
 import dev.cankolay.pocketdictionary.android.domain.model.WordMatch
-import dev.cankolay.pocketdictionary.android.domain.repository.DictionaryRepository
+import dev.cankolay.pocketdictionary.android.domain.repository.local.DictionaryRepository
+import dev.cankolay.pocketdictionary.android.domain.repository.network.DictionaryNetworkRepository
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 @Singleton
 class DictionaryRepositoryImpl @Inject constructor(
-    private val service: DictionaryService,
-    private val localDataSource: DictionaryLocalDataSource,
+    private val network: DictionaryNetworkRepository,
+    private val local: DictionaryLocalService,
 ) : DictionaryRepository {
-    private val readinessMutex = Mutex()
-
     override suspend fun prepare(
         onProgress: (PreparationProgress) -> Unit,
     ): DictionaryResult<Unit> = withContext(context = Dispatchers.IO) {
-        readinessMutex.withLock {
-            if (localDataSource.isOpen()) {
-                return@withLock DictionaryResult.Success(data = Unit)
-            }
+        if (local.open()) {
+            return@withContext DictionaryResult.Success(data = Unit)
+        }
 
-            val existingFileIsValid = localDataSource.hasExpectedSize() &&
-                localDataSource.openAndValidate()
-            if (existingFileIsValid) {
-                return@withLock DictionaryResult.Success(data = Unit)
-            }
+        when (val download = network.download(onProgress = onProgress)) {
+            is DictionaryResult.Failure -> return@withContext download
+            is DictionaryResult.Success -> Unit
+        }
 
-            localDataSource.close()
-            when (val download = service.download(onProgress = onProgress)) {
-                is DictionaryResult.Failure -> return@withLock download
-                is DictionaryResult.Success -> Unit
-            }
-
-            if (localDataSource.openAndValidate()) {
-                DictionaryResult.Success(data = Unit)
-            } else {
-                localDataSource.close()
-                localDataSource.deleteFile()
-                DictionaryResult.Failure(error = DictionaryError.DATABASE)
-            }
+        if (local.open()) {
+            DictionaryResult.Success(data = Unit)
+        } else {
+            local.delete()
+            DictionaryResult.Failure(error = DictionaryError.DATABASE)
         }
     }
 
     override suspend fun lookup(
         query: String,
         direction: Direction,
-    ): DictionaryResult<LookupResult> = withDatabase {
-        val normalizedQuery = normalizeQuery(value = query)
+    ): DictionaryResult<LookupResult> = read {
+        val normalizedQuery = normalize(value = query)
         if (normalizedQuery.isEmpty()) {
-            return@withDatabase DictionaryResult.Success(
+            return@read DictionaryResult.Success(
                 data = LookupResult(
                     query = normalizedQuery,
                     entries = emptyList(),
@@ -75,8 +61,8 @@ class DictionaryRepositoryImpl @Inject constructor(
         }
 
         when (direction) {
-            Direction.EN_TO_TR -> lookupEnglish(query = normalizedQuery)
-            Direction.TR_TO_EN -> lookupTurkish(query = normalizedQuery)
+            Direction.EN_TO_TR -> english(query = normalizedQuery)
+            Direction.TR_TO_EN -> turkish(query = normalizedQuery)
         }
     }
 
@@ -84,16 +70,16 @@ class DictionaryRepositoryImpl @Inject constructor(
         query: String,
         direction: Direction,
         limit: Int,
-    ): DictionaryResult<List<WordMatch>> = withDatabase {
-        val normalizedQuery = normalizeQuery(value = query)
+    ): DictionaryResult<List<WordMatch>> = read {
+        val normalizedQuery = normalize(value = query)
         if (normalizedQuery.isEmpty() || limit <= 0) {
-            return@withDatabase DictionaryResult.Success(data = emptyList())
+            return@read DictionaryResult.Success(data = emptyList())
         }
 
         val maximumMatches = limit.coerceAtMost(maximumValue = 20)
-        val candidates = localDataSource.search(
+        val candidates = local.search(
             source = direction.source,
-            prefixes = caseVariants(value = normalizedQuery, language = direction.source),
+            prefixes = variants(value = normalizedQuery, language = direction.source),
             limit = maximumMatches * 3,
         )
 
@@ -112,8 +98,8 @@ class DictionaryRepositoryImpl @Inject constructor(
             .take(n = maximumMatches)
             .map { entry ->
                 WordMatch(
-                    word = normalizeQuery(value = entry.word),
-                    translation = normalizeQuery(value = entry.translation),
+                    word = normalize(value = entry.word),
+                    translation = normalize(value = entry.translation),
                 )
             }
             .filter { match -> match.word.isNotEmpty() && match.translation.isNotEmpty() }
@@ -122,69 +108,68 @@ class DictionaryRepositoryImpl @Inject constructor(
         DictionaryResult.Success(data = matches)
     }
 
-    private fun lookupEnglish(query: String): DictionaryResult<LookupResult> {
-        val variants = caseVariants(value = query, language = Language.EN)
+    private fun english(query: String): DictionaryResult<LookupResult> {
         val locale = Language.TR.locale
-        val groups = groupEntries(
-            rows = localDataSource.queryEntries(
+        val groups = group(
+            entries = local.query(
                 table = "translations",
                 source = Language.EN,
-                variants = variants,
+                variants = variants(value = query, language = Language.EN),
             ),
             locale = locale,
         )
 
-        for (entry in localDataSource.queryEntries(
+        for (entry in local.query(
             table = "dictionary",
             source = Language.EN,
-            variants = variants,
+            variants = variants(value = query, language = Language.EN),
         )) {
-            val word = normalizeQuery(value = entry.word)
+            val word = normalize(value = entry.word)
             if (word.isEmpty()) continue
             val partOfSpeech = PartOfSpeech.from(value = entry.partOfSpeech)
-            groups.getOrPut(key = partOfSpeech) { PendingGroup(partOfSpeech = partOfSpeech) }
+            groups.getOrPut(key = partOfSpeech) { Group(partOfSpeech = partOfSpeech) }
                 .add(word = word, locale = locale)
         }
 
         return DictionaryResult.Success(
             data = LookupResult(
                 query = query,
-                entries = groups.values.toDictionaryEntries(),
+                entries = groups.values.flatten(),
             )
         )
     }
 
-    private fun lookupTurkish(query: String): DictionaryResult<LookupResult> {
-        val variants = caseVariants(value = query, language = Language.TR)
+    private fun turkish(query: String): DictionaryResult<LookupResult> {
         val locale = Language.EN.locale
-        val groups = groupEntries(
-            rows = localDataSource.queryEntries(
+        val queryVariants = variants(value = query, language = Language.TR)
+        val groups = group(
+            entries = local.query(
                 table = "translations",
                 source = Language.TR,
-                variants = variants,
+                variants = queryVariants,
             ),
             locale = locale,
         )
 
         val validatedWords = HashSet<Pair<PartOfSpeech, String>>()
-        for (entry in localDataSource.queryEntries(
+        for (entry in local.query(
             table = "dictionary",
             source = Language.TR,
-            variants = variants,
+            variants = queryVariants,
             limit = 200,
         )) {
             val partOfSpeech = PartOfSpeech.from(value = entry.partOfSpeech)
-            val word = normalizeQuery(value = entry.word)
+            val word = normalize(value = entry.word)
             if (word.isEmpty()) continue
             validatedWords += partOfSpeech to word.lowercase(locale = locale)
-            groups.getOrPut(key = partOfSpeech) { PendingGroup(partOfSpeech = partOfSpeech) }
+            groups.getOrPut(key = partOfSpeech) { Group(partOfSpeech = partOfSpeech) }
                 .add(word = word, locale = locale)
         }
 
         val entries = groups.values
             .withIndex()
             .sortedWith(
-                compareByDescending<IndexedValue<PendingGroup>> { indexed ->
+                compareByDescending<IndexedValue<Group>> { indexed ->
                     indexed.value.words.count { word ->
                         (indexed.value.partOfSpeech to word.lowercase(locale = locale)) in validatedWords
                     }
@@ -193,7 +178,7 @@ class DictionaryRepositoryImpl @Inject constructor(
                     .thenBy { indexed -> indexed.index }
             )
             .map { indexed -> indexed.value }
-            .toDictionaryEntries()
+            .flatten()
 
         return DictionaryResult.Success(
             data = LookupResult(
@@ -203,30 +188,30 @@ class DictionaryRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun groupEntries(
-        rows: List<WordEntry>,
+    private fun group(
+        entries: List<WordEntry>,
         locale: Locale,
-    ): LinkedHashMap<PartOfSpeech, PendingGroup> {
-        val groups = LinkedHashMap<PartOfSpeech, PendingGroup>()
-        for (entry in rows) {
-            val word = normalizeQuery(value = entry.word)
+    ): LinkedHashMap<PartOfSpeech, Group> {
+        val groups = LinkedHashMap<PartOfSpeech, Group>()
+        for (entry in entries) {
+            val word = normalize(value = entry.word)
             if (word.isEmpty()) continue
             val partOfSpeech = PartOfSpeech.from(value = entry.partOfSpeech)
-            groups.getOrPut(key = partOfSpeech) { PendingGroup(partOfSpeech = partOfSpeech) }
+            groups.getOrPut(key = partOfSpeech) { Group(partOfSpeech = partOfSpeech) }
                 .add(word = word, locale = locale)
         }
         return groups
     }
 
-    private fun Collection<PendingGroup>.toDictionaryEntries(): List<DictionaryEntry> {
+    private fun Collection<Group>.flatten(): List<DictionaryEntry> {
         val entries = mutableListOf<DictionaryEntry>()
         var remaining = 12
-        for (pendingGroup in this) {
+        for (group in this) {
             if (remaining <= 0) break
-            val words = pendingGroup.words.take(n = remaining)
+            val words = group.words.take(n = remaining)
             if (words.isEmpty()) continue
             entries += DictionaryEntry(
-                partOfSpeech = pendingGroup.partOfSpeech,
+                partOfSpeech = group.partOfSpeech,
                 text = words.joinToString(separator = ", "),
             )
             remaining -= words.size
@@ -234,16 +219,12 @@ class DictionaryRepositoryImpl @Inject constructor(
         return entries
     }
 
-    private suspend fun <T> withDatabase(
+    private suspend fun <T> read(
         block: () -> DictionaryResult<T>,
     ): DictionaryResult<T> = withContext(context = Dispatchers.IO) {
         try {
-            if (!localDataSource.isOpen()) {
-                val canOpen = localDataSource.hasExpectedSize() &&
-                    localDataSource.openAndValidate()
-                if (!canOpen) {
-                    return@withContext DictionaryResult.Failure(error = DictionaryError.DATABASE)
-                }
+            if (!local.open()) {
+                return@withContext DictionaryResult.Failure(error = DictionaryError.DATABASE)
             }
             block()
         } catch (exception: CancellationException) {
@@ -253,11 +234,11 @@ class DictionaryRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun caseVariants(
+    private fun variants(
         value: String,
         language: Language,
     ): List<String> {
-        val collapsed = normalizeQuery(value = value)
+        val collapsed = normalize(value = value)
         if (collapsed.isEmpty()) return emptyList()
 
         val locale = language.locale
@@ -272,7 +253,7 @@ class DictionaryRepositoryImpl @Inject constructor(
         }.filter { variant -> variant.isNotEmpty() }
     }
 
-    private class PendingGroup(val partOfSpeech: PartOfSpeech) {
+    private class Group(val partOfSpeech: PartOfSpeech) {
         val words: MutableList<String> = mutableListOf()
         private val normalizedWords = HashSet<String>()
 
@@ -284,5 +265,5 @@ class DictionaryRepositoryImpl @Inject constructor(
     }
 }
 
-private fun normalizeQuery(value: String): String =
+private fun normalize(value: String): String =
     value.trim().replace(regex = Regex(pattern = "\\s+"), replacement = " ")

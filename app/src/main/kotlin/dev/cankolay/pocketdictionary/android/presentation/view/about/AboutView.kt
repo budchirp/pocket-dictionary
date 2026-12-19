@@ -12,15 +12,19 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.ScreenScaffoldDefaults
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import dev.cankolay.pocketdictionary.android.R
 import dev.cankolay.pocketdictionary.android.presentation.composable.DictionaryCard
+import dev.cankolay.pocketdictionary.android.presentation.composable.withExtraBottomPadding
 
 @Composable
 fun AboutView() {
@@ -29,7 +33,10 @@ fun AboutView() {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
 
-    ScreenScaffold(scrollState = listState) { contentPadding ->
+    ScreenScaffold(
+        scrollState = listState,
+        contentPadding = ScreenScaffoldDefaults.contentPadding.withExtraBottomPadding(),
+    ) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -40,6 +47,9 @@ fun AboutView() {
                 ListHeader(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .minimumVerticalContentPadding(
+                            padding = ListHeaderDefaults.minimumTopListContentPadding,
+                        )
                         .transformedHeight(
                             scope = this,
                             transformationSpec = transformationSpec,
@@ -54,6 +64,9 @@ fun AboutView() {
                 DictionaryCard(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .minimumVerticalContentPadding(
+                            padding = CardDefaults.minimumVerticalListContentPadding,
+                        )
                         .transformedHeight(
                             scope = this,
                             transformationSpec = transformationSpec,
@@ -72,6 +85,9 @@ fun AboutView() {
                     onClick = { linkHandler.openUri(uri = licenseUrl) },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .minimumVerticalContentPadding(
+                            padding = ButtonDefaults.minimumVerticalListContentPadding,
+                        )
                         .transformedHeight(
                             scope = this,
                             transformationSpec = transformationSpec,

@@ -19,9 +19,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.ScreenScaffoldDefaults
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -32,6 +35,7 @@ import dev.cankolay.pocketdictionary.android.domain.model.WordMatch
 import dev.cankolay.pocketdictionary.android.presentation.composable.DictionaryCard
 import dev.cankolay.pocketdictionary.android.presentation.composable.ErrorCard
 import dev.cankolay.pocketdictionary.android.presentation.composable.QueryHeader
+import dev.cankolay.pocketdictionary.android.presentation.composable.withExtraBottomPadding
 import dev.cankolay.pocketdictionary.android.presentation.composition.LocalNavBackStack
 import dev.cankolay.pocketdictionary.android.presentation.core.OperationState
 import dev.cankolay.pocketdictionary.android.presentation.navigation.route.Route
@@ -65,7 +69,10 @@ internal fun SearchContent(
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
 
-    ScreenScaffold(scrollState = listState) { contentPadding ->
+    ScreenScaffold(
+        scrollState = listState,
+        contentPadding = ScreenScaffoldDefaults.contentPadding.withExtraBottomPadding(),
+    ) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -79,6 +86,9 @@ internal fun SearchContent(
                     direction = state.direction,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .minimumVerticalContentPadding(
+                            padding = ListHeaderDefaults.minimumTopListContentPadding,
+                        )
                         .transformedHeight(
                             scope = this,
                             transformationSpec = transformationSpec,
@@ -94,6 +104,9 @@ internal fun SearchContent(
                         onRetry = onRetry,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .minimumVerticalContentPadding(
+                                padding = CardDefaults.minimumVerticalListContentPadding,
+                            )
                             .transformedHeight(
                                 scope = this,
                                 transformationSpec = transformationSpec,
@@ -107,6 +120,9 @@ internal fun SearchContent(
                         DictionaryCard(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .minimumVerticalContentPadding(
+                                    padding = CardDefaults.minimumVerticalListContentPadding,
+                                )
                                 .transformedHeight(
                                     scope = this,
                                     transformationSpec = transformationSpec,
@@ -128,6 +144,9 @@ internal fun SearchContent(
                             match = match,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .minimumVerticalContentPadding(
+                                    padding = CardDefaults.minimumVerticalListContentPadding,
+                                )
                                 .transformedHeight(
                                     scope = this,
                                     transformationSpec = transformationSpec,

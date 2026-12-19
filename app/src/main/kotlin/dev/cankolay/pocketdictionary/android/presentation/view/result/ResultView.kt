@@ -18,9 +18,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.ScreenScaffoldDefaults
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
@@ -32,6 +35,7 @@ import dev.cankolay.pocketdictionary.android.presentation.composable.DictionaryC
 import dev.cankolay.pocketdictionary.android.presentation.composable.ErrorCard
 import dev.cankolay.pocketdictionary.android.presentation.composable.PartOfSpeechText
 import dev.cankolay.pocketdictionary.android.presentation.composable.QueryHeader
+import dev.cankolay.pocketdictionary.android.presentation.composable.withExtraBottomPadding
 import dev.cankolay.pocketdictionary.android.presentation.core.OperationState
 import dev.cankolay.pocketdictionary.android.presentation.viewmodel.result.ResultUiState
 import dev.cankolay.pocketdictionary.android.presentation.viewmodel.result.ResultViewModel
@@ -62,7 +66,10 @@ internal fun ResultContent(
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
 
-    ScreenScaffold(scrollState = listState) { contentPadding ->
+    ScreenScaffold(
+        scrollState = listState,
+        contentPadding = ScreenScaffoldDefaults.contentPadding.withExtraBottomPadding(),
+    ) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -76,6 +83,9 @@ internal fun ResultContent(
                     direction = state.direction,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .minimumVerticalContentPadding(
+                            padding = ListHeaderDefaults.minimumTopListContentPadding,
+                        )
                         .transformedHeight(
                             scope = this,
                             transformationSpec = transformationSpec,
@@ -94,6 +104,9 @@ internal fun ResultContent(
                         onRetry = onRetry,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .minimumVerticalContentPadding(
+                                padding = CardDefaults.minimumVerticalListContentPadding,
+                            )
                             .transformedHeight(
                                 scope = this,
                                 transformationSpec = transformationSpec,
@@ -117,6 +130,9 @@ internal fun ResultContent(
                     DictionaryCard(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .minimumVerticalContentPadding(
+                                padding = CardDefaults.minimumVerticalListContentPadding,
+                            )
                             .transformedHeight(
                                 scope = this,
                                 transformationSpec = transformationSpec,
@@ -138,6 +154,9 @@ internal fun ResultContent(
                         entry = entry,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .minimumVerticalContentPadding(
+                                padding = CardDefaults.minimumVerticalListContentPadding,
+                            )
                             .transformedHeight(
                                 scope = this,
                                 transformationSpec = transformationSpec,
