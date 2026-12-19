@@ -19,7 +19,6 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.ListSubHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -27,10 +26,8 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import dev.cankolay.pocketdictionary.android.R
-import dev.cankolay.pocketdictionary.android.domain.model.Definition
+import dev.cankolay.pocketdictionary.android.domain.model.DictionaryEntry
 import dev.cankolay.pocketdictionary.android.domain.model.Direction
-import dev.cankolay.pocketdictionary.android.domain.model.PartOfSpeech
-import dev.cankolay.pocketdictionary.android.domain.model.TranslationGroup
 import dev.cankolay.pocketdictionary.android.presentation.composable.DictionaryCard
 import dev.cankolay.pocketdictionary.android.presentation.composable.ErrorCard
 import dev.cankolay.pocketdictionary.android.presentation.composable.PartOfSpeechText
@@ -79,8 +76,11 @@ internal fun ResultContent(
                     direction = state.direction,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
+                        .transformedHeight(
+                            scope = this,
+                            transformationSpec = transformationSpec,
+                        ),
+                    transformation = SurfaceTransformation(spec = transformationSpec),
                 )
             }
 
@@ -94,8 +94,11 @@ internal fun ResultContent(
                         onRetry = onRetry,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec),
+                            .transformedHeight(
+                                scope = this,
+                                transformationSpec = transformationSpec,
+                            ),
+                        transformation = SurfaceTransformation(spec = transformationSpec),
                     )
                 }
 
@@ -114,8 +117,11 @@ internal fun ResultContent(
                     DictionaryCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec),
+                            .transformedHeight(
+                                scope = this,
+                                transformationSpec = transformationSpec,
+                            ),
+                        transformation = SurfaceTransformation(spec = transformationSpec),
                     ) {
                         Text(
                             text = stringResource(
@@ -127,42 +133,17 @@ internal fun ResultContent(
                     }
                 }
 
-                else -> {
-                    if (result.translations.isNotEmpty()) {
-                        items(result.translations) { group ->
-                            TranslationCard(
-                                group = group,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .transformedHeight(this, transformationSpec),
-                                transformation = SurfaceTransformation(transformationSpec),
-                            )
-                        }
-                    }
-
-                    if (result.definitions.isNotEmpty()) {
-                        item {
-                            ListSubHeader(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .transformedHeight(this, transformationSpec),
-                                transformation = SurfaceTransformation(transformationSpec),
-                                label = {
-                                    Text(text = stringResource(id = R.string.definitions_header))
-                                },
-                            )
-                        }
-
-                        items(result.definitions) { definition ->
-                            DefinitionCard(
-                                definition = definition,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .transformedHeight(this, transformationSpec),
-                                transformation = SurfaceTransformation(transformationSpec),
-                            )
-                        }
-                    }
+                else -> items(items = result.entries) { entry ->
+                    EntryCard(
+                        entry = entry,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(
+                                scope = this,
+                                transformationSpec = transformationSpec,
+                            ),
+                        transformation = SurfaceTransformation(spec = transformationSpec),
+                    )
                 }
             }
         }
@@ -170,37 +151,8 @@ internal fun ResultContent(
 }
 
 @Composable
-private fun TranslationCard(
-    group: TranslationGroup,
-    modifier: Modifier = Modifier,
-    transformation: SurfaceTransformation,
-) {
-    EntryCard(
-        partOfSpeech = group.partOfSpeech,
-        text = group.words.joinToString(separator = ", "),
-        modifier = modifier,
-        transformation = transformation,
-    )
-}
-
-@Composable
-private fun DefinitionCard(
-    definition: Definition,
-    modifier: Modifier = Modifier,
-    transformation: SurfaceTransformation,
-) {
-    EntryCard(
-        partOfSpeech = definition.partOfSpeech,
-        text = definition.text,
-        modifier = modifier,
-        transformation = transformation,
-    )
-}
-
-@Composable
 private fun EntryCard(
-    partOfSpeech: PartOfSpeech,
-    text: String,
+    entry: DictionaryEntry,
     modifier: Modifier = Modifier,
     transformation: SurfaceTransformation,
 ) {
@@ -210,12 +162,12 @@ private fun EntryCard(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(space = 4.dp)) {
             PartOfSpeechText(
-                partOfSpeech = partOfSpeech,
+                partOfSpeech = entry.partOfSpeech,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = text,
+                text = entry.text,
                 style = MaterialTheme.typography.bodyLarge,
             )
         }

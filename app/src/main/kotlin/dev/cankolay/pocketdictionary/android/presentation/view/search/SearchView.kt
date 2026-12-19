@@ -79,8 +79,11 @@ internal fun SearchContent(
                     direction = state.direction,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
+                        .transformedHeight(
+                            scope = this,
+                            transformationSpec = transformationSpec,
+                        ),
+                    transformation = SurfaceTransformation(spec = transformationSpec),
                 )
             }
 
@@ -91,8 +94,11 @@ internal fun SearchContent(
                         onRetry = onRetry,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec),
+                            .transformedHeight(
+                                scope = this,
+                                transformationSpec = transformationSpec,
+                            ),
+                        transformation = SurfaceTransformation(spec = transformationSpec),
                     )
                 }
 
@@ -101,8 +107,11 @@ internal fun SearchContent(
                         DictionaryCard(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .transformedHeight(this, transformationSpec),
-                            transformation = SurfaceTransformation(transformationSpec),
+                                .transformedHeight(
+                                    scope = this,
+                                    transformationSpec = transformationSpec,
+                                ),
+                            transformation = SurfaceTransformation(spec = transformationSpec),
                         ) {
                             Text(
                                 text = stringResource(
@@ -114,13 +123,16 @@ internal fun SearchContent(
                         }
                     }
                 } else {
-                    items(state.matches) { match ->
+                    items(items = state.matches) { match ->
                         MatchCard(
                             match = match,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .transformedHeight(this, transformationSpec),
-                            transformation = SurfaceTransformation(transformationSpec),
+                                .transformedHeight(
+                                    scope = this,
+                                    transformationSpec = transformationSpec,
+                                ),
+                            transformation = SurfaceTransformation(spec = transformationSpec),
                             onClick = {
                                 backStack.add(
                                     element = Route.Result(

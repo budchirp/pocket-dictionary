@@ -1,8 +1,8 @@
 <resources>
     <string name="app_name" translatable="false">Pocket Dictionary</string>
 
-    <string name="direction_en_to_tr" translatable="false">EN → TR</string>
-    <string name="direction_tr_to_en" translatable="false">TR → EN</string>
+    <string name="direction_en_to_tr" translatable="false">EN→TR</string>
+    <string name="direction_tr_to_en" translatable="false">TR→EN</string>
 
     <string name="action_about_data">Veri hakkında</string>
     <string name="action_search">Ara</string>
@@ -12,7 +12,6 @@
     <string name="search_hint_en_to_tr">İngilizce sözcük</string>
     <string name="search_hint_tr_to_en">Türkçe sözcük</string>
     <string name="search_no_results">“%1$s” için sonuç yok</string>
-    <string name="definitions_header">Tanımlar</string>
 
     <string name="dictionary_preparing_title">Sözlük hazırlanıyor</string>
     <string name="dictionary_downloading_progress">İndiriliyor… %%%1$d</string>
@@ -52,8 +51,6 @@
 
     <string name="attribution_title">Sözlük verisi</string>
     <string name="attribution_text">Sözlük verileri, İngilizce ve Türkçe Wiktionary maddelerinden Kaikki ve Wiktextract aracılığıyla türetilen Lexora Dictionary Dataset kaynağından gelir. Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) lisansı altındadır. Veri kümesi değiştirilmeden kullanılmıştır; yalnızca bu uygulamadaki sunumu uyarlanmıştır. İçerik olduğu gibi sunulur.</string>
-    <string name="attribution_source_label">Lexora Dictionary</string>
     <string name="attribution_license_label">CC BY-SA 4.0</string>
-    <string name="attribution_source_url" translatable="false">https://github.com/ali354126/Lexora-Dictionary</string>
     <string name="attribution_license_url" translatable="false">https://creativecommons.org/licenses/by-sa/4.0/</string>
 </resources>

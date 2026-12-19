@@ -86,32 +86,15 @@ private fun HomeContent(
                 .padding(paddingValues = contentPadding),
             verticalArrangement = Arrangement.spacedBy(space = 8.dp),
         ) {
-            Row(
+            CompactButton(
+                onClick = onToggleDirection,
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                colors = ButtonDefaults.filledTonalButtonColors(),
             ) {
-                CompactButton(
-                    onClick = onToggleDirection,
-                    modifier = Modifier.weight(weight = 1f),
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                ) {
-                    DirectionText(
-                        direction = state.direction,
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-
-                CompactButton(
-                    onClick = { backStack.add(element = Route.About) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_info_24),
-                            contentDescription = stringResource(id = R.string.action_about_data),
-                            modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
-                        )
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(),
+                DirectionText(
+                    direction = state.direction,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.labelSmall,
                 )
             }
 
@@ -130,12 +113,15 @@ private fun HomeContent(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(
+                    space = 12.dp,
+                    alignment = Alignment.CenterHorizontally,
+                ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CompactButton(
                     onClick = { submit(state.query) },
-                    modifier = Modifier.weight(weight = 1f),
+                    modifier = Modifier.size(size = 48.dp),
                     enabled = state.query.isNotBlank(),
                     icon = {
                         Icon(
@@ -147,20 +133,32 @@ private fun HomeContent(
                     colors = ButtonDefaults.filledTonalButtonColors(),
                 )
 
-                if (state.query.isNotEmpty()) {
-                    CompactButton(
-                        onClick = onClear,
-                        modifier = Modifier.weight(weight = 1f),
-                        icon = {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_delete_24),
-                                contentDescription = stringResource(id = R.string.action_clear),
-                                modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
-                            )
-                        },
-                        colors = ButtonDefaults.filledTonalButtonColors(),
-                    )
-                }
+                CompactButton(
+                    onClick = onClear,
+                    modifier = Modifier.size(size = 48.dp),
+                    enabled = state.query.isNotEmpty(),
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_delete_24),
+                            contentDescription = stringResource(id = R.string.action_clear),
+                            modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
+                        )
+                    },
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                )
+
+                CompactButton(
+                    onClick = { backStack.add(element = Route.About) },
+                    modifier = Modifier.size(size = 48.dp),
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_info_24),
+                            contentDescription = stringResource(id = R.string.action_about_data),
+                            modifier = Modifier.size(size = CompactButtonDefaults.SmallIconSize),
+                        )
+                    },
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                )
             }
         }
     }

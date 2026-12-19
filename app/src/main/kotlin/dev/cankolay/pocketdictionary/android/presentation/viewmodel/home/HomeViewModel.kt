@@ -38,7 +38,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setQuery(value: String) {
-        _uiState.update { state -> state.copy(query = value.take(80)) }
+        _uiState.update { state -> state.copy(query = value.take(n = 80)) }
     }
 
     fun clearQuery() {

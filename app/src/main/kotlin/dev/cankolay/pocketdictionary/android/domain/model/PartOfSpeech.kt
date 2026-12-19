@@ -33,7 +33,5 @@ enum class PartOfSpeech(val value: String) {
 
         fun from(value: String): PartOfSpeech =
             valuesByValue[value.trim().lowercase(locale = Locale.ROOT)] ?: OTHER
-
-        fun displayable(value: String): PartOfSpeech? = from(value = value)
     }
 }

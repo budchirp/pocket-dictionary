@@ -9,13 +9,13 @@ import androidx.wear.compose.material3.dynamicColorScheme
 
 @Composable
 fun AppTheme(
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
 
     MaterialTheme(
         colorScheme = dynamicColorScheme(context = context) ?: ColorScheme(),
         motionScheme = MotionScheme.expressive(),
-        content = content
+        content = content,
     )
 }

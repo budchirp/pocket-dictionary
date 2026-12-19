@@ -77,42 +77,20 @@ class DictionaryLocalDataSource @Inject constructor(
         }
     }
 
-    internal fun translations(
+    internal fun queryEntries(
+        table: String,
         source: Language,
         variants: List<String>,
+        limit: Int? = null,
     ): List<WordEntry> {
         if (variants.isEmpty()) return emptyList()
         val columns = columns(source = source)
-        return queryWordEntries(
-            table = "translations",
-            wordColumn = columns.translation,
-            filterColumn = columns.source,
-            filterValues = variants,
-        )
-    }
-
-    internal fun dictionaryRows(
-        source: Language,
-        variants: List<String>,
-    ): List<WordEntry> {
-        if (variants.isEmpty()) return emptyList()
-        val columns = columns(source = source)
-        if (source == Language.EN) {
-            return queryWordEntries(
-                table = "dictionary",
-                wordColumn = columns.translation,
-                filterColumn = columns.source,
-                filterValues = variants,
-            )
-        }
-
         val placeholders = variants.joinToString(separator = ",") { "?" }
-        val statement = buildString {
-            append("SELECT ${columns.translation}, pos FROM dictionary")
-            append(" WHERE ${columns.source} IN ($placeholders)")
-            append(" ORDER BY rowid")
-            append(" LIMIT 200")
-        }
+        val limitClause = limit?.let { value -> " LIMIT $value" }.orEmpty()
+        val statement =
+            "SELECT ${columns.translation}, pos FROM $table" +
+                " WHERE ${columns.source} IN ($placeholders)" +
+                " ORDER BY rowid$limitClause"
         return requireDatabase().rawQuery(statement, variants.toTypedArray()).use { cursor ->
             cursor.readWordEntries()
         }
@@ -194,21 +172,6 @@ class DictionaryLocalDataSource @Inject constructor(
             Language.EN -> Columns(source = "english", translation = "turkish")
             Language.TR -> Columns(source = "turkish", translation = "english")
         }
-
-    private fun queryWordEntries(
-        table: String,
-        wordColumn: String,
-        filterColumn: String,
-        filterValues: List<String>,
-    ): List<WordEntry> {
-        val placeholders = filterValues.joinToString(separator = ",") { "?" }
-        val statement = "SELECT $wordColumn, pos FROM $table" +
-            " WHERE $filterColumn IN ($placeholders)" +
-            " ORDER BY rowid"
-        return requireDatabase().rawQuery(statement, filterValues.toTypedArray()).use { cursor ->
-            cursor.readWordEntries()
-        }
-    }
 
     private fun Cursor.readWordEntries(): List<WordEntry> {
         val result = ArrayList<WordEntry>(count)

@@ -12,7 +12,7 @@ val LocalNavBackStack = staticCompositionLocalOf<NavBackStack<NavKey>> { error("
 
 @Composable
 fun ProvideNavBackStack(content: @Composable () -> Unit) {
-    val navBackStack = rememberNavBackStack(Route.Home)
+    val navBackStack = rememberNavBackStack(elements = arrayOf<NavKey>(Route.Home))
 
     CompositionLocalProvider(value = LocalNavBackStack provides navBackStack) {
         content()

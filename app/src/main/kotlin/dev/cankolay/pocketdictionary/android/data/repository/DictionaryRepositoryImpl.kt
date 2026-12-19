@@ -4,7 +4,7 @@ import dev.cankolay.pocketdictionary.android.data.api.DictionaryService
 import dev.cankolay.pocketdictionary.android.data.local.DictionaryLocalDataSource
 import dev.cankolay.pocketdictionary.android.data.local.SearchEntry
 import dev.cankolay.pocketdictionary.android.data.local.WordEntry
-import dev.cankolay.pocketdictionary.android.domain.model.Definition
+import dev.cankolay.pocketdictionary.android.domain.model.DictionaryEntry
 import dev.cankolay.pocketdictionary.android.domain.model.DictionaryError
 import dev.cankolay.pocketdictionary.android.domain.model.DictionaryResult
 import dev.cankolay.pocketdictionary.android.domain.model.Direction
@@ -12,7 +12,6 @@ import dev.cankolay.pocketdictionary.android.domain.model.Language
 import dev.cankolay.pocketdictionary.android.domain.model.LookupResult
 import dev.cankolay.pocketdictionary.android.domain.model.PartOfSpeech
 import dev.cankolay.pocketdictionary.android.domain.model.PreparationProgress
-import dev.cankolay.pocketdictionary.android.domain.model.TranslationGroup
 import dev.cankolay.pocketdictionary.android.domain.model.WordMatch
 import dev.cankolay.pocketdictionary.android.domain.repository.DictionaryRepository
 import java.util.Locale
@@ -70,8 +69,7 @@ class DictionaryRepositoryImpl @Inject constructor(
             return@withDatabase DictionaryResult.Success(
                 data = LookupResult(
                     query = normalizedQuery,
-                    translations = emptyList(),
-                    definitions = emptyList(),
+                    entries = emptyList(),
                 )
             )
         }
@@ -105,13 +103,13 @@ class DictionaryRepositoryImpl @Inject constructor(
             .distinctBy { entry -> entry.word.lowercase(locale = locale) }
             .sortedWith(
                 compareBy<SearchEntry> { entry ->
-                    !entry.word.equals(normalizedQuery, ignoreCase = true)
+                    !entry.word.equals(other = normalizedQuery, ignoreCase = true)
                 }
                     .thenBy { entry -> entry.word.length }
                     .thenBy { entry -> entry.word.lowercase(locale = locale) }
                     .thenBy { entry -> entry.word }
             )
-            .take(maximumMatches)
+            .take(n = maximumMatches)
             .map { entry ->
                 WordMatch(
                     word = normalizeQuery(value = entry.word),
@@ -126,23 +124,32 @@ class DictionaryRepositoryImpl @Inject constructor(
 
     private fun lookupEnglish(query: String): DictionaryResult<LookupResult> {
         val variants = caseVariants(value = query, language = Language.EN)
-        val translations = groupEntries(
-            rows = localDataSource.translations(source = Language.EN, variants = variants),
-            locale = Language.TR.locale,
-        ).values.toTranslationGroups()
+        val locale = Language.TR.locale
+        val groups = groupEntries(
+            rows = localDataSource.queryEntries(
+                table = "translations",
+                source = Language.EN,
+                variants = variants,
+            ),
+            locale = locale,
+        )
 
-        val definitions = localDataSource.dictionaryRows(
+        for (entry in localDataSource.queryEntries(
+            table = "dictionary",
             source = Language.EN,
             variants = variants,
-        ).mapNotNull { entry -> entry.toDefinition() }
-            .distinctBy { definition -> definition.text.lowercase(locale = Language.TR.locale) }
-            .take(8)
+        )) {
+            val word = normalizeQuery(value = entry.word)
+            if (word.isEmpty()) continue
+            val partOfSpeech = PartOfSpeech.from(value = entry.partOfSpeech)
+            groups.getOrPut(key = partOfSpeech) { PendingGroup(partOfSpeech = partOfSpeech) }
+                .add(word = word, locale = locale)
+        }
 
         return DictionaryResult.Success(
             data = LookupResult(
                 query = query,
-                translations = translations,
-                definitions = definitions,
+                entries = groups.values.toDictionaryEntries(),
             )
         )
     }
@@ -151,13 +158,22 @@ class DictionaryRepositoryImpl @Inject constructor(
         val variants = caseVariants(value = query, language = Language.TR)
         val locale = Language.EN.locale
         val groups = groupEntries(
-            rows = localDataSource.translations(source = Language.TR, variants = variants),
+            rows = localDataSource.queryEntries(
+                table = "translations",
+                source = Language.TR,
+                variants = variants,
+            ),
             locale = locale,
         )
 
         val validatedWords = HashSet<Pair<PartOfSpeech, String>>()
-        for (entry in localDataSource.dictionaryRows(source = Language.TR, variants = variants)) {
-            val partOfSpeech = PartOfSpeech.displayable(value = entry.partOfSpeech) ?: continue
+        for (entry in localDataSource.queryEntries(
+            table = "dictionary",
+            source = Language.TR,
+            variants = variants,
+            limit = 200,
+        )) {
+            val partOfSpeech = PartOfSpeech.from(value = entry.partOfSpeech)
             val word = normalizeQuery(value = entry.word)
             if (word.isEmpty()) continue
             validatedWords += partOfSpeech to word.lowercase(locale = locale)
@@ -165,7 +181,7 @@ class DictionaryRepositoryImpl @Inject constructor(
                 .add(word = word, locale = locale)
         }
 
-        val translations = groups.values
+        val entries = groups.values
             .withIndex()
             .sortedWith(
                 compareByDescending<IndexedValue<PendingGroup>> { indexed ->
@@ -177,13 +193,12 @@ class DictionaryRepositoryImpl @Inject constructor(
                     .thenBy { indexed -> indexed.index }
             )
             .map { indexed -> indexed.value }
-            .toTranslationGroups()
+            .toDictionaryEntries()
 
         return DictionaryResult.Success(
             data = LookupResult(
                 query = query,
-                translations = translations,
-                definitions = emptyList(),
+                entries = entries,
             )
         )
     }
@@ -203,17 +218,20 @@ class DictionaryRepositoryImpl @Inject constructor(
         return groups
     }
 
-    private fun Collection<PendingGroup>.toTranslationGroups(): List<TranslationGroup> {
-        val translationGroups = mutableListOf<TranslationGroup>()
+    private fun Collection<PendingGroup>.toDictionaryEntries(): List<DictionaryEntry> {
+        val entries = mutableListOf<DictionaryEntry>()
         var remaining = 12
         for (pendingGroup in this) {
             if (remaining <= 0) break
             val words = pendingGroup.words.take(n = remaining)
             if (words.isEmpty()) continue
-            translationGroups += TranslationGroup(partOfSpeech = pendingGroup.partOfSpeech, words = words)
+            entries += DictionaryEntry(
+                partOfSpeech = pendingGroup.partOfSpeech,
+                text = words.joinToString(separator = ", "),
+            )
             remaining -= words.size
         }
-        return translationGroups
+        return entries
     }
 
     private suspend fun <T> withDatabase(
@@ -266,16 +284,5 @@ class DictionaryRepositoryImpl @Inject constructor(
     }
 }
 
-private val whitespace = Regex(pattern = "\\s+")
-
-internal fun WordEntry.toDefinition(): Definition? {
-    val displayPartOfSpeech = PartOfSpeech.displayable(value = partOfSpeech)
-        ?: return null
-    val definitionText = normalizeQuery(value = word)
-    return definitionText.takeIf { text -> text.isNotEmpty() }?.let { text ->
-        Definition(partOfSpeech = displayPartOfSpeech, text = text)
-    }
-}
-
 private fun normalizeQuery(value: String): String =
-    value.trim().replace(regex = whitespace, replacement = " ")
+    value.trim().replace(regex = Regex(pattern = "\\s+"), replacement = " ")

@@ -25,7 +25,6 @@ import dev.cankolay.pocketdictionary.android.presentation.composable.DictionaryC
 @Composable
 fun AboutView() {
     val linkHandler = LocalUriHandler.current
-    val sourceUrl = stringResource(id = R.string.attribution_source_url)
     val licenseUrl = stringResource(id = R.string.attribution_license_url)
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -41,8 +40,11 @@ fun AboutView() {
                 ListHeader(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
+                        .transformedHeight(
+                            scope = this,
+                            transformationSpec = transformationSpec,
+                        ),
+                    transformation = SurfaceTransformation(spec = transformationSpec),
                 ) {
                     Text(text = stringResource(id = R.string.attribution_title))
                 }
@@ -52,8 +54,11 @@ fun AboutView() {
                 DictionaryCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
+                        .transformedHeight(
+                            scope = this,
+                            transformationSpec = transformationSpec,
+                        ),
+                    transformation = SurfaceTransformation(spec = transformationSpec),
                 ) {
                     Text(
                         text = stringResource(id = R.string.attribution_text),
@@ -64,24 +69,15 @@ fun AboutView() {
 
             item {
                 Button(
-                    onClick = { linkHandler.openUri(uri = sourceUrl) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
-                ) {
-                    Text(text = stringResource(id = R.string.attribution_source_label))
-                }
-            }
-
-            item {
-                Button(
                     onClick = { linkHandler.openUri(uri = licenseUrl) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .transformedHeight(this, transformationSpec),
+                        .transformedHeight(
+                            scope = this,
+                            transformationSpec = transformationSpec,
+                        ),
                     colors = ButtonDefaults.filledTonalButtonColors(),
-                    transformation = SurfaceTransformation(transformationSpec),
+                    transformation = SurfaceTransformation(spec = transformationSpec),
                 ) {
                     Text(text = stringResource(id = R.string.attribution_license_label))
                 }

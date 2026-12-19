@@ -1,20 +1,14 @@
 package dev.cankolay.pocketdictionary.android.domain.model
 
-data class TranslationGroup(
-    val partOfSpeech: PartOfSpeech,
-    val words: List<String>,
-)
-
-data class Definition(
+data class DictionaryEntry(
     val partOfSpeech: PartOfSpeech,
     val text: String,
 )
 
 data class LookupResult(
     val query: String,
-    val translations: List<TranslationGroup>,
-    val definitions: List<Definition>,
+    val entries: List<DictionaryEntry>,
 ) {
     val isEmpty: Boolean
-        get() = translations.isEmpty() && definitions.isEmpty()
+        get() = entries.isEmpty()
 }
