@@ -48,7 +48,7 @@ fun SearchField(
         textStyle = MaterialTheme.typography.bodyLarge.copy(
             color = MaterialTheme.colorScheme.onSurface,
         ),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
         singleLine = false,
         maxLines = 1,
         keyboardOptions = KeyboardOptions(
@@ -78,6 +78,7 @@ fun SearchField(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+
                 innerTextField()
             }
         },
