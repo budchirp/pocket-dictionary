@@ -41,8 +41,6 @@ android {
         versionName = "1.0"
     }
 
-    flavorDimensions += "environment"
-
     signingConfigs {
         named("debug") {
             storeFile = rootProject.file("debug.keystore")
@@ -80,8 +78,8 @@ android {
             isDebuggable = false
 
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
+                packageScope = setOf("androidx.**")
             }
 
             signingConfig = signingConfigs.getByName("release")
