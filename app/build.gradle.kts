@@ -43,18 +43,6 @@ android {
 
     flavorDimensions += "environment"
 
-    productFlavors {
-        create("development") {
-            dimension = "environment"
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
-        }
-
-        create("production") {
-            dimension = "environment"
-        }
-    }
-
     signingConfigs {
         named("debug") {
             storeFile = rootProject.file("debug.keystore")
@@ -69,6 +57,11 @@ android {
                 storePassword = signingStorePassword
                 keyAlias = signingKeyAlias
                 keyPassword = signingKeyPassword
+            } else {
+                storeFile = rootProject.file("debug.keystore")
+                storePassword = "android"
+                keyAlias = "android"
+                keyPassword = "android"
             }
         }
     }
