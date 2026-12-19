@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
@@ -25,16 +24,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ButtonGroup
 import androidx.wear.compose.material3.CompactButton
-import androidx.wear.compose.material3.FilledIconButton
-import androidx.wear.compose.material3.FilledTonalIconButton
-import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.ScreenScaffoldDefaults
-import androidx.wear.compose.material3.touchTargetAwareSize
 import dev.cankolay.pocketdictionary.android.R
 import dev.cankolay.pocketdictionary.android.domain.model.Direction
 import dev.cankolay.pocketdictionary.android.presentation.composable.DirectionText
+import dev.cankolay.pocketdictionary.android.presentation.composable.IconActionButton
 import dev.cankolay.pocketdictionary.android.presentation.composable.SearchField
 import dev.cankolay.pocketdictionary.android.presentation.composable.withExtraBottomPadding
 import dev.cankolay.pocketdictionary.android.presentation.composition.LocalNavBackStack
@@ -130,55 +126,32 @@ private fun HomeContent(
                     modifier = Modifier.fillMaxWidth(),
                     spacing = 8.dp
                 ) {
-                    FilledIconButton(
+                    IconActionButton(
+                        icon = Icons.Default.Search,
+                        contentDescription = stringResource(id = R.string.action_search),
                         onClick = { submit(state.query) },
-                        modifier = Modifier
-                            .weight(weight = 1f)
-                            .animateWidth(interactionSource = searchInteraction)
-                            .touchTargetAwareSize(size = IconButtonDefaults.SmallButtonSize),
-                        enabled = state.query.isNotBlank(),
-                        shapes = iconButtonShapes,
                         interactionSource = searchInteraction,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = stringResource(id = R.string.action_search),
-                            modifier = Modifier.size(size = IconButtonDefaults.SmallIconSize),
-                        )
-                    }
+                        shapes = iconButtonShapes,
+                        enabled = state.query.isNotBlank(),
+                        filled = true,
+                    )
 
-                    FilledTonalIconButton(
+                    IconActionButton(
+                        icon = Icons.Default.Delete,
+                        contentDescription = stringResource(id = R.string.action_clear),
                         onClick = onClear,
-                        modifier = Modifier
-                            .weight(weight = 1f)
-                            .animateWidth(interactionSource = clearInteraction)
-                            .touchTargetAwareSize(size = IconButtonDefaults.SmallButtonSize),
-                        enabled = state.query.isNotEmpty(),
-                        shapes = iconButtonShapes,
                         interactionSource = clearInteraction,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(id = R.string.action_clear),
-                            modifier = Modifier.size(size = IconButtonDefaults.SmallIconSize),
-                        )
-                    }
-
-                    FilledTonalIconButton(
-                        onClick = { backStack.add(element = Route.About) },
-                        modifier = Modifier
-                            .weight(weight = 1f)
-                            .animateWidth(interactionSource = aboutInteraction)
-                            .touchTargetAwareSize(size = IconButtonDefaults.SmallButtonSize),
                         shapes = iconButtonShapes,
+                        enabled = state.query.isNotEmpty(),
+                    )
+
+                    IconActionButton(
+                        icon = Icons.Default.Info,
+                        contentDescription = stringResource(id = R.string.action_about_data),
+                        onClick = { backStack.add(element = Route.About) },
                         interactionSource = aboutInteraction,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = stringResource(id = R.string.action_about_data),
-                            modifier = Modifier.size(size = IconButtonDefaults.SmallIconSize),
-                        )
-                    }
+                        shapes = iconButtonShapes,
+                    )
                 }
             }
         }

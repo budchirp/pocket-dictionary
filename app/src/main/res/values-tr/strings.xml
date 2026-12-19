@@ -51,5 +51,4 @@
     <string name="attribution_title">Sözlük verisi</string>
     <string name="attribution_text">Sözlük verileri, İngilizce ve Türkçe Wiktionary maddelerinden Kaikki ve Wiktextract aracılığıyla türetilen Lexora Dictionary Dataset kaynağından gelir. Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) lisansı altındadır. Veri kümesi değiştirilmeden kullanılmıştır; yalnızca bu uygulamadaki sunumu uyarlanmıştır. İçerik olduğu gibi sunulur.</string>
     <string name="attribution_license_label">CC BY-SA 4.0</string>
-    <string name="attribution_license_url" translatable="false">https://creativecommons.org/licenses/by-sa/4.0/</string>
 </resources>

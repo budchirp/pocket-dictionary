@@ -12,7 +12,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.CircularProgressIndicatorDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.ScreenScaffoldDefaults
@@ -46,36 +45,25 @@ internal fun PreparationContent(
 
                 else -> {
                     val progress = state.progress
-                    if (progress is PreparationProgress.Downloading) {
-                        val totalBytes = progress.totalBytes.coerceAtLeast(minimumValue = 1L)
-                        val fraction = (progress.downloadedBytes.toFloat() / totalBytes)
-                            .coerceIn(minimumValue = 0f, maximumValue = 1f)
-                        val percent = (fraction * 100f).toInt()
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(all = CircularProgressIndicatorDefaults.FullScreenPadding),
-                        ) {
-                            CircularProgressIndicator(
-                                progress = { fraction },
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                    
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+                    ) {
+                        if (progress is PreparationProgress.Downloading) {
+                            val totalBytes = progress.totalBytes.coerceAtLeast(minimumValue = 1L)
+                            val fraction = (progress.downloadedBytes.toFloat() / totalBytes)
+                                .coerceIn(minimumValue = 0f, maximumValue = 1f)
+                            val percent = (fraction * 100f).toInt()
                             Text(
                                 text = stringResource(
                                     id = R.string.dictionary_downloading_progress,
                                     percent,
                                 ),
-                                modifier = Modifier.align(alignment = Alignment.Center),
                                 style = MaterialTheme.typography.titleMedium,
                                 textAlign = TextAlign.Center,
                             )
-                        }
-                    } else {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(space = 12.dp),
-                        ) {
+                        } else {
                             Text(
                                 text = stringResource(
                                     id = when (progress) {
@@ -86,8 +74,9 @@ internal fun PreparationContent(
                                 style = MaterialTheme.typography.titleMedium,
                                 textAlign = TextAlign.Center,
                             )
-                            CircularProgressIndicator()
                         }
+
+                        CircularProgressIndicator()
                     }
                 }
             }

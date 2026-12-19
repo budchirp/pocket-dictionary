@@ -51,5 +51,4 @@
     <string name="attribution_title">Dictionary data</string>
     <string name="attribution_text">Dictionary data comes from the Lexora Dictionary Dataset, derived from English and Turkish Wiktionary entries via Kaikki and Wiktextract. It is licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0). The dataset is used unmodified; only its presentation is adapted for this app. Content is provided as-is.</string>
     <string name="attribution_license_label">CC BY-SA 4.0</string>
-    <string name="attribution_license_url" translatable="false">https://creativecommons.org/licenses/by-sa/4.0/</string>
 </resources>
