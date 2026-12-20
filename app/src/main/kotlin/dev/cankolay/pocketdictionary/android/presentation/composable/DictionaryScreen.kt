@@ -61,6 +61,7 @@ fun TransformingLazyColumnItemScope.itemModifier(
 ): Modifier =
     Modifier
         .fillMaxWidth()
+        .animateItem()
         .minimumVerticalContentPadding(padding = padding)
         .transformedHeight(
             scope = this,

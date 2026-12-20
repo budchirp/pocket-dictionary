@@ -41,9 +41,19 @@ fun SearchView(
         viewModel.initialize(query = query, direction = direction)
     }
 
+    val backStack = LocalNavBackStack.current
+
     SearchContent(
         state = state,
         onRetry = viewModel::load,
+        onMatchClick = { match ->
+            backStack.add(
+                Route.Result(
+                    query = match.word,
+                    direction = state.direction,
+                ),
+            )
+        },
     )
 }
 
@@ -51,9 +61,8 @@ fun SearchView(
 internal fun SearchContent(
     state: SearchUiState,
     onRetry: () -> Unit,
+    onMatchClick: (WordMatch) -> Unit,
 ) {
-    val backStack = LocalNavBackStack.current
-
     DictionaryScreen(
         header = { modifier, transformation ->
             QueryHeader(
@@ -88,20 +97,15 @@ internal fun SearchContent(
                         match = match,
                         modifier = itemModifier(transformationSpec = spec),
                         transformation = SurfaceTransformation(spec = spec),
-                        onClick = {
-                            backStack.add(
-                                element = Route.Result(
-                                    query = match.word,
-                                    direction = state.direction,
-                                )
-                            )
-                        },
+                        onClick = { onMatchClick(match) },
                     )
                 }
             }
 
             else -> item {
-                LoadingIndicator()
+                LoadingIndicator(
+                    modifier = itemModifier(transformationSpec = spec),
+                )
             }
         }
     }

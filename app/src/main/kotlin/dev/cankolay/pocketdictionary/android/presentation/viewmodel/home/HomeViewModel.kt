@@ -6,9 +6,11 @@ import dev.cankolay.pocketdictionary.android.domain.usecase.PrepareDictionaryUse
 import dev.cankolay.pocketdictionary.android.presentation.core.BaseViewModel
 import dev.cankolay.pocketdictionary.android.presentation.core.OperationState
 import dev.cankolay.pocketdictionary.android.presentation.core.toOperationState
-import javax.inject.Inject
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+private const val MAX_QUERY_LENGTH = 80
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -19,6 +21,8 @@ class HomeViewModel @Inject constructor(
     }
 
     fun prepare() {
+        if (uiState.value.preparation == OperationState.Loading) return
+
         _uiState.update { state ->
             state.copy(preparation = OperationState.Loading, progress = null)
         }
@@ -38,7 +42,10 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setQuery(value: String) {
-        _uiState.update { state -> state.copy(query = value.take(n = 80)) }
+        val query = value
+            .filterNot { character -> character.isISOControl() }
+            .take(MAX_QUERY_LENGTH)
+        _uiState.update { state -> state.copy(query = query) }
     }
 
     fun clearQuery() {

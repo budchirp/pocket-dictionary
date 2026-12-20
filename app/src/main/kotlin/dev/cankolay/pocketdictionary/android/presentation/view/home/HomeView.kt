@@ -1,11 +1,7 @@
 package dev.cankolay.pocketdictionary.android.presentation.view.home
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
@@ -14,145 +10,144 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ButtonGroup
+import androidx.wear.compose.material3.ButtonGroupDefaults
 import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.IconButtonDefaults
-import androidx.wear.compose.material3.ScreenScaffold
-import androidx.wear.compose.material3.ScreenScaffoldDefaults
+import androidx.wear.compose.material3.SurfaceTransformation
 import dev.cankolay.pocketdictionary.android.R
 import dev.cankolay.pocketdictionary.android.domain.model.Direction
+import dev.cankolay.pocketdictionary.android.presentation.composable.DictionaryScreen
 import dev.cankolay.pocketdictionary.android.presentation.composable.DirectionText
 import dev.cankolay.pocketdictionary.android.presentation.composable.IconActionButton
-import dev.cankolay.pocketdictionary.android.presentation.composable.SearchField
-import dev.cankolay.pocketdictionary.android.presentation.composable.withExtraBottomPadding
+import dev.cankolay.pocketdictionary.android.presentation.composable.Input
+import dev.cankolay.pocketdictionary.android.presentation.composable.itemModifier
 import dev.cankolay.pocketdictionary.android.presentation.composition.LocalNavBackStack
 import dev.cankolay.pocketdictionary.android.presentation.navigation.route.Route
 import dev.cankolay.pocketdictionary.android.presentation.viewmodel.home.HomeUiState
 import dev.cankolay.pocketdictionary.android.presentation.viewmodel.home.HomeViewModel
 
 @Composable
-fun HomeView(
-    viewModel: HomeViewModel = hiltViewModel(),
+fun Home(
+    model: HomeViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by model.uiState.collectAsStateWithLifecycle()
+    val stack = LocalNavBackStack.current
 
     if (state.preparation.succeeded) {
-        HomeContent(
+        Content(
             state = state,
-            onQueryChange = viewModel::setQuery,
-            onClear = viewModel::clearQuery,
-            onToggleDirection = viewModel::toggleDirection,
+            change = model::setQuery,
+            clear = model::clearQuery,
+            toggle = model::toggleDirection,
+            submit = { input ->
+                val query = input.trim()
+                if (query.isNotEmpty()) {
+                    stack.add(
+                        Route.Search(
+                            query = query,
+                            direction = state.direction,
+                        ),
+                    )
+                }
+            },
+            about = { stack.add(Route.About) },
         )
     } else {
         PreparationContent(
             state = state,
-            onRetry = viewModel::prepare,
+            onRetry = model::prepare,
         )
     }
 }
 
 @Composable
-private fun HomeContent(
+private fun Content(
     state: HomeUiState,
-    onQueryChange: (String) -> Unit,
-    onClear: () -> Unit,
-    onToggleDirection: () -> Unit,
+    change: (String) -> Unit,
+    clear: () -> Unit,
+    toggle: () -> Unit,
+    submit: (String) -> Unit,
+    about: () -> Unit,
 ) {
-    val backStack = LocalNavBackStack.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val focusManager = LocalFocusManager.current
-    val searchInteraction = remember { MutableInteractionSource() }
-    val clearInteraction = remember { MutableInteractionSource() }
-    val aboutInteraction = remember { MutableInteractionSource() }
-    val iconButtonShapes = IconButtonDefaults.animatedShapes()
+    val search = remember { MutableInteractionSource() }
+    val remove = remember { MutableInteractionSource() }
+    val info = remember { MutableInteractionSource() }
+    val shapes = IconButtonDefaults.animatedShapes()
 
-    val submit: (String) -> Unit = { submittedText ->
-        val query = submittedText.trim()
-        if (query.isNotEmpty()) {
-            keyboardController?.hide()
-            focusManager.clearFocus()
-            backStack.add(
-                element = Route.Search(
-                    query = query,
-                    direction = state.direction,
-                )
+    DictionaryScreen(
+        header = { modifier, transform ->
+            Box(
+                modifier = modifier,
+                contentAlignment = Alignment.Center,
+            ) {
+                CompactButton(
+                    onClick = toggle,
+                    colors = ButtonDefaults.filledVariantButtonColors(),
+                    transformation = transform,
+                ) {
+                    DirectionText(direction = state.direction)
+                }
+            }
+        },
+    ) { spec ->
+        item {
+            Input(
+                query = state.query,
+                hint = stringResource(
+                    id = when (state.direction) {
+                        Direction.EN_TO_TR -> R.string.search_hint_en_to_tr
+                        Direction.TR_TO_EN -> R.string.search_hint_tr_to_en
+                    },
+                ),
+                change = change,
+                submit = submit,
+                modifier = itemModifier(
+                    transformationSpec = spec,
+                    padding = ButtonDefaults.minimumVerticalListContentPadding,
+                ),
+                transform = SurfaceTransformation(spec),
             )
         }
-    }
 
-    ScreenScaffold(
-        contentPadding = ScreenScaffoldDefaults.contentPadding.withExtraBottomPadding(),
-    ) { contentPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues = contentPadding),
-            verticalArrangement = Arrangement.spacedBy(
-                space = 12.dp,
-                alignment = Alignment.CenterVertically
-            ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            CompactButton(
-                onClick = onToggleDirection,
-                colors = ButtonDefaults.filledVariantButtonColors(),
+        item {
+            ButtonGroup(
+                modifier = itemModifier(
+                    transformationSpec = spec,
+                    padding = ButtonGroupDefaults.minimumVerticalListContentPadding,
+                ),
+                transformation = SurfaceTransformation(spec),
             ) {
-                DirectionText(direction = state.direction)
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(space = 8.dp)) {
-                SearchField(
-                    query = state.query,
-                    hint = stringResource(
-                        id = when (state.direction) {
-                            Direction.EN_TO_TR -> R.string.search_hint_en_to_tr
-                            Direction.TR_TO_EN -> R.string.search_hint_tr_to_en
-                        }
-                    ),
-                    onQueryChange = onQueryChange,
-                    onSearch = submit,
-                    modifier = Modifier.fillMaxWidth(),
+                IconActionButton(
+                    icon = Icons.Default.Search,
+                    contentDescription = stringResource(id = R.string.action_search),
+                    onClick = { submit(state.query) },
+                    interactionSource = search,
+                    shapes = shapes,
+                    enabled = state.query.isNotBlank(),
+                    filled = true,
                 )
 
-                ButtonGroup(
-                    modifier = Modifier.fillMaxWidth(),
-                    spacing = 8.dp
-                ) {
-                    IconActionButton(
-                        icon = Icons.Default.Search,
-                        contentDescription = stringResource(id = R.string.action_search),
-                        onClick = { submit(state.query) },
-                        interactionSource = searchInteraction,
-                        shapes = iconButtonShapes,
-                        enabled = state.query.isNotBlank(),
-                        filled = true,
-                    )
+                IconActionButton(
+                    icon = Icons.Default.Delete,
+                    contentDescription = stringResource(id = R.string.action_clear),
+                    onClick = clear,
+                    interactionSource = remove,
+                    shapes = shapes,
+                    enabled = state.query.isNotEmpty(),
+                )
 
-                    IconActionButton(
-                        icon = Icons.Default.Delete,
-                        contentDescription = stringResource(id = R.string.action_clear),
-                        onClick = onClear,
-                        interactionSource = clearInteraction,
-                        shapes = iconButtonShapes,
-                        enabled = state.query.isNotEmpty(),
-                    )
-
-                    IconActionButton(
-                        icon = Icons.Default.Info,
-                        contentDescription = stringResource(id = R.string.action_about_data),
-                        onClick = { backStack.add(element = Route.About) },
-                        interactionSource = aboutInteraction,
-                        shapes = iconButtonShapes,
-                    )
-                }
+                IconActionButton(
+                    icon = Icons.Default.Info,
+                    contentDescription = stringResource(id = R.string.action_about_data),
+                    onClick = about,
+                    interactionSource = info,
+                    shapes = shapes,
+                )
             }
         }
     }

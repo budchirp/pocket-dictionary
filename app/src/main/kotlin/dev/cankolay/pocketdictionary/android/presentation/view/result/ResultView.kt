@@ -74,7 +74,9 @@ internal fun ResultContent(
             }
 
             result == null -> item {
-                LoadingIndicator()
+                LoadingIndicator(
+                    modifier = itemModifier(transformationSpec = spec),
+                )
             }
 
             result.isEmpty -> item {

@@ -109,6 +109,7 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)
+    implementation(libs.wear.input)
 
     implementation(libs.bundles.navigation)
     implementation(libs.wear.compose.navigation3)

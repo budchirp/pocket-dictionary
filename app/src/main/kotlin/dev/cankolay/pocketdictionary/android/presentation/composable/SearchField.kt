@@ -1,86 +1,67 @@
 package dev.cankolay.pocketdictionary.android.presentation.composable
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import android.app.RemoteInput
+import android.view.inputmethod.EditorInfo
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material3.MaterialTheme
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.FilledTonalButton
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.input.RemoteInputIntentHelper
+import androidx.wear.input.wearableExtender
 
-@Suppress("DEPRECATION")
+private const val KEY = "dictionary_query"
+
 @Composable
-fun SearchField(
+fun Input(
     query: String,
     hint: String,
-    onQueryChange: (String) -> Unit,
-    onSearch: (String) -> Unit,
+    change: (String) -> Unit,
+    submit: (String) -> Unit,
     modifier: Modifier = Modifier,
+    transform: SurfaceTransformation? = null,
 ) {
-    BasicTextField(
-        value = query,
-        onValueChange = { inputText ->
-            val containsLineBreak = inputText.any { character ->
-                character == '\n' || character == '\r'
-            }
-            val cleanedQuery = inputText
-                .filterNot { character ->
-                    character == '\n' || character == '\r' || character.isISOControl()
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val data = result.data ?: return@rememberLauncherForActivityResult
+        val results = RemoteInput.getResultsFromIntent(data)
+        results.getCharSequence(KEY)?.let { input ->
+            val value = input.toString()
+            change(value)
+            submit(value)
+        }
+    }
+
+    FilledTonalButton(
+        onClick = {
+            val intent = RemoteInputIntentHelper.createActionRemoteInputIntent()
+            val input = RemoteInput.Builder(KEY)
+                .setLabel(hint)
+                .setAllowFreeFormInput(true)
+                .wearableExtender {
+                    setEmojisAllowed(false)
+                    setInputActionType(EditorInfo.IME_ACTION_DONE)
                 }
-                .take(80)
-            if (cleanedQuery != query) onQueryChange(cleanedQuery)
-            if (containsLineBreak) {
-                val submittedQuery = cleanedQuery.trim()
-                if (submittedQuery.isNotEmpty()) onSearch(submittedQuery)
-            }
+                .build()
+
+            RemoteInputIntentHelper.putRemoteInputsExtra(intent, listOf(input))
+            launcher.launch(intent)
         },
         modifier = modifier.fillMaxWidth(),
-        textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = MaterialTheme.colorScheme.onSurface,
-        ),
-        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
-        singleLine = false,
-        maxLines = 1,
-        keyboardOptions = KeyboardOptions(
-            autoCorrectEnabled = false,
-            imeAction = ImeAction.Default,
-        ),
-        keyboardActions = KeyboardActions(
-            onAny = {
-                val submittedQuery = query.trim()
-                if (submittedQuery.isNotEmpty()) onSearch(submittedQuery)
-            },
-        ),
-        decorationBox = { innerTextField ->
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clip(shape = MaterialTheme.shapes.large)
-                    .background(color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (query.isEmpty()) {
-                    Text(
-                        text = hint,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                innerTextField()
-            }
+        colors = ButtonDefaults.filledTonalButtonColors(),
+        transformation = transform,
+        label = {
+            Text(
+                text = query.ifEmpty { hint },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         },
     )
 }

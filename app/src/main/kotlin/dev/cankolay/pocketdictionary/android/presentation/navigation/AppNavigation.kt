@@ -10,7 +10,7 @@ import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
 import dev.cankolay.pocketdictionary.android.presentation.composition.LocalNavBackStack
 import dev.cankolay.pocketdictionary.android.presentation.navigation.route.Route
 import dev.cankolay.pocketdictionary.android.presentation.view.about.AboutView
-import dev.cankolay.pocketdictionary.android.presentation.view.home.HomeView
+import dev.cankolay.pocketdictionary.android.presentation.view.home.Home
 import dev.cankolay.pocketdictionary.android.presentation.view.result.ResultView
 import dev.cankolay.pocketdictionary.android.presentation.view.search.SearchView
 
@@ -33,7 +33,7 @@ fun AppNavigation() {
         ),
         entryProvider = entryProvider {
             entry<Route.Home> {
-                HomeView()
+                Home()
             }
 
             entry<Route.Search> { route ->

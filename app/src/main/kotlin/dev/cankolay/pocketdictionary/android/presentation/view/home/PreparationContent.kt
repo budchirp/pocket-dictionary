@@ -45,7 +45,7 @@ internal fun PreparationContent(
 
                 else -> {
                     val progress = state.progress
-                    
+
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(space = 12.dp),
