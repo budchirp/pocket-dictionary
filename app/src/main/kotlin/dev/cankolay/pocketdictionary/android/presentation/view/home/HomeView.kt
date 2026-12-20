@@ -36,7 +36,6 @@ fun Home(
     model: HomeViewModel = hiltViewModel(),
 ) {
     val state by model.uiState.collectAsStateWithLifecycle()
-    val stack = LocalNavBackStack.current
 
     if (state.preparation.succeeded) {
         Content(
@@ -44,18 +43,6 @@ fun Home(
             change = model::setQuery,
             clear = model::clearQuery,
             toggle = model::toggleDirection,
-            submit = { input ->
-                val query = input.trim()
-                if (query.isNotEmpty()) {
-                    stack.add(
-                        Route.Search(
-                            query = query,
-                            direction = state.direction,
-                        ),
-                    )
-                }
-            },
-            about = { stack.add(Route.About) },
         )
     } else {
         PreparationContent(
@@ -71,9 +58,8 @@ private fun Content(
     change: (String) -> Unit,
     clear: () -> Unit,
     toggle: () -> Unit,
-    submit: (String) -> Unit,
-    about: () -> Unit,
 ) {
+    val stack = LocalNavBackStack.current
     val search = remember { MutableInteractionSource() }
     val remove = remember { MutableInteractionSource() }
     val info = remember { MutableInteractionSource() }
@@ -104,8 +90,8 @@ private fun Content(
                         Direction.TR_TO_EN -> R.string.search_hint_tr_to_en
                     },
                 ),
+                direction = state.direction,
                 change = change,
-                submit = submit,
                 modifier = itemModifier(
                     transformationSpec = spec,
                     padding = ButtonDefaults.minimumVerticalListContentPadding,
@@ -123,16 +109,6 @@ private fun Content(
                 transformation = SurfaceTransformation(spec),
             ) {
                 IconActionButton(
-                    icon = Icons.Default.Search,
-                    contentDescription = stringResource(id = R.string.action_search),
-                    onClick = { submit(state.query) },
-                    interactionSource = search,
-                    shapes = shapes,
-                    enabled = state.query.isNotBlank(),
-                    filled = true,
-                )
-
-                IconActionButton(
                     icon = Icons.Default.Delete,
                     contentDescription = stringResource(id = R.string.action_clear),
                     onClick = clear,
@@ -142,9 +118,24 @@ private fun Content(
                 )
 
                 IconActionButton(
+                    icon = Icons.Default.Search,
+                    contentDescription = stringResource(id = R.string.action_search),
+                    onClick = {
+                        val query = state.query.trim()
+                        if (query.isNotEmpty()) {
+                            stack.add(Route.Search(query, state.direction))
+                        }
+                    },
+                    interactionSource = search,
+                    shapes = shapes,
+                    enabled = state.query.isNotBlank(),
+                    filled = true,
+                )
+
+                IconActionButton(
                     icon = Icons.Default.Info,
                     contentDescription = stringResource(id = R.string.action_about_data),
-                    onClick = about,
+                    onClick = { stack.add(Route.About) },
                     interactionSource = info,
                     shapes = shapes,
                 )

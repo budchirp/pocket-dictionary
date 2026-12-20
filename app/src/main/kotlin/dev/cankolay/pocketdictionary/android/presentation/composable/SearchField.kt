@@ -14,6 +14,9 @@ import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.input.RemoteInputIntentHelper
 import androidx.wear.input.wearableExtender
+import dev.cankolay.pocketdictionary.android.domain.model.Direction
+import dev.cankolay.pocketdictionary.android.presentation.composition.LocalNavBackStack
+import dev.cankolay.pocketdictionary.android.presentation.navigation.route.Route
 
 private const val KEY = "dictionary_query"
 
@@ -21,11 +24,12 @@ private const val KEY = "dictionary_query"
 fun Input(
     query: String,
     hint: String,
+    direction: Direction,
     change: (String) -> Unit,
-    submit: (String) -> Unit,
     modifier: Modifier = Modifier,
     transform: SurfaceTransformation? = null,
 ) {
+    val stack = LocalNavBackStack.current
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult(),
     ) { result ->
@@ -34,7 +38,11 @@ fun Input(
         results.getCharSequence(KEY)?.let { input ->
             val value = input.toString()
             change(value)
-            submit(value)
+
+            val query = value.trim()
+            if (query.isNotEmpty()) {
+                stack.add(Route.Search(query, direction))
+            }
         }
     }
 
