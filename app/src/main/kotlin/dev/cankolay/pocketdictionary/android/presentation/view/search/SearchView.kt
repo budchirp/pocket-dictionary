@@ -26,33 +26,20 @@ import dev.cankolay.pocketdictionary.android.presentation.composable.itemModifie
 import dev.cankolay.pocketdictionary.android.presentation.composition.LocalNavBackStack
 import dev.cankolay.pocketdictionary.android.presentation.core.OperationState
 import dev.cankolay.pocketdictionary.android.presentation.navigation.route.Route
-import dev.cankolay.pocketdictionary.android.presentation.viewmodel.search.SearchUiState
 import dev.cankolay.pocketdictionary.android.presentation.viewmodel.search.SearchViewModel
 
 @Composable
 fun SearchView(
     query: String,
     direction: Direction,
-    viewModel: SearchViewModel = hiltViewModel(),
+    model: SearchViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by model.uiState.collectAsStateWithLifecycle()
+    val stack = LocalNavBackStack.current
 
     LaunchedEffect(key1 = query, key2 = direction) {
-        viewModel.initialize(query = query, direction = direction)
+        model.initialize(query = query, direction = direction)
     }
-
-    SearchContent(
-        state = state,
-        onRetry = viewModel::load,
-    )
-}
-
-@Composable
-internal fun SearchContent(
-    state: SearchUiState,
-    onRetry: () -> Unit,
-) {
-    val stack = LocalNavBackStack.current
 
     DictionaryScreen(
         header = { modifier, transformation ->
@@ -68,7 +55,7 @@ internal fun SearchContent(
             is OperationState.Failure -> item {
                 ErrorCard(
                     error = load.error,
-                    onRetry = onRetry,
+                    onRetry = model::load,
                     modifier = itemModifier(transformationSpec = spec),
                     transformation = SurfaceTransformation(spec = spec),
                 )
@@ -84,7 +71,7 @@ internal fun SearchContent(
                 }
             } else {
                 items(items = state.matches) { match ->
-                    MatchCard(
+                    Match(
                         match = match,
                         modifier = itemModifier(transformationSpec = spec),
                         transformation = SurfaceTransformation(spec = spec),
@@ -105,7 +92,7 @@ internal fun SearchContent(
 }
 
 @Composable
-private fun MatchCard(
+private fun Match(
     match: WordMatch,
     modifier: Modifier = Modifier,
     transformation: SurfaceTransformation,

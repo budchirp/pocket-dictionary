@@ -24,32 +24,20 @@ import dev.cankolay.pocketdictionary.android.presentation.composable.PartOfSpeec
 import dev.cankolay.pocketdictionary.android.presentation.composable.QueryHeader
 import dev.cankolay.pocketdictionary.android.presentation.composable.itemModifier
 import dev.cankolay.pocketdictionary.android.presentation.core.OperationState
-import dev.cankolay.pocketdictionary.android.presentation.viewmodel.result.ResultUiState
 import dev.cankolay.pocketdictionary.android.presentation.viewmodel.result.ResultViewModel
 
 @Composable
 fun ResultView(
     query: String,
     direction: Direction,
-    viewModel: ResultViewModel = hiltViewModel(),
+    model: ResultViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by model.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(key1 = query, key2 = direction) {
-        viewModel.initialize(query = query, direction = direction)
+        model.initialize(query = query, direction = direction)
     }
 
-    ResultContent(
-        state = state,
-        onRetry = viewModel::load,
-    )
-}
-
-@Composable
-internal fun ResultContent(
-    state: ResultUiState,
-    onRetry: () -> Unit,
-) {
     DictionaryScreen(
         header = { modifier, transformation ->
             QueryHeader(
@@ -67,7 +55,7 @@ internal fun ResultContent(
             load is OperationState.Failure -> item {
                 ErrorCard(
                     error = load.error,
-                    onRetry = onRetry,
+                    onRetry = model::load,
                     modifier = itemModifier(transformationSpec = spec),
                     transformation = SurfaceTransformation(spec = spec),
                 )
@@ -88,7 +76,7 @@ internal fun ResultContent(
             }
 
             else -> items(items = result.entries) { entry ->
-                EntryCard(
+                Entry(
                     entry = entry,
                     modifier = itemModifier(transformationSpec = spec),
                     transformation = SurfaceTransformation(spec = spec),
@@ -99,7 +87,7 @@ internal fun ResultContent(
 }
 
 @Composable
-private fun EntryCard(
+private fun Entry(
     entry: DictionaryEntry,
     modifier: Modifier = Modifier,
     transformation: SurfaceTransformation,

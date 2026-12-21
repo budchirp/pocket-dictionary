@@ -1,7 +1,9 @@
 package dev.cankolay.pocketdictionary.android.presentation.view.about
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -39,6 +41,7 @@ fun AboutView() {
             DictionaryCard(
                 modifier = itemModifier(transformationSpec = spec),
                 transformation = SurfaceTransformation(spec = spec),
+                contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
                 Text(
                     text = stringResource(id = R.string.attribution_license_label),

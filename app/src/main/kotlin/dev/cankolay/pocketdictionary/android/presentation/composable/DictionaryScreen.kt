@@ -1,6 +1,7 @@
 package dev.cankolay.pocketdictionary.android.presentation.composable
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import androidx.wear.compose.material3.lazy.transformedHeight
 @Composable
 fun DictionaryScreen(
     header: @Composable (Modifier, SurfaceTransformation) -> Unit,
+    contentPadding: PaddingValues = ScreenScaffoldDefaults.contentPadding.withExtraBottomPadding(),
     content: TransformingLazyColumnScope.(TransformationSpec) -> Unit,
 ) {
     val listState = rememberTransformingLazyColumnState()
@@ -31,7 +33,7 @@ fun DictionaryScreen(
 
     ScreenScaffold(
         scrollState = listState,
-        contentPadding = ScreenScaffoldDefaults.contentPadding.withExtraBottomPadding(),
+        contentPadding = contentPadding,
     ) { contentPadding ->
         TransformingLazyColumn(
             state = listState,
@@ -49,6 +51,7 @@ fun DictionaryScreen(
                     SurfaceTransformation(spec = transformationSpec),
                 )
             }
+
             content(transformationSpec)
         }
     }
